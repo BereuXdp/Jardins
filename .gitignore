@@ -1,0 +1,9 @@
+# configuração local do Claude / preview
+.claude/
+# referências de design (material de terceiros, não faz parte do site)
+Referencias/
+# sistema
+.DS_Store
+Thumbs.db
+desktop.ini
+node_modules/
