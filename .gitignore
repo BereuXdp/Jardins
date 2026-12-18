@@ -7,3 +7,5 @@ Referencias/
 Thumbs.db
 desktop.ini
 node_modules/
+# cópias de versões do design para comparar
+.versoes/

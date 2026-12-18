@@ -1,6 +1,6 @@
 // Animações com anime.js v4 (https://animejs.com), carregado via CDN como global `anime`.
-// Entrada do hero em timeline, cards em cascata quando entram na tela, foto dentro do título
-// que se abre, parallax suave e o ✳ girando devagar.
+// Estilo galeria: entradas curtas e discretas. Hero em timeline, cards em cascata quando entram
+// na tela, mosaico da loja montando foto a foto e parallax leve nas fotos grandes.
 (() => {
   // .has-motion já vem do <head>; sem anime.js (CDN fora) ou com movimento reduzido, volta ao layout estático
   if (!window.anime || matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -12,146 +12,91 @@
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const EASE = 'outExpo';
 
-  // Quebra o texto em palavras (preservando <br> e elementos internos) para animar uma a uma.
-  const splitWords = (el) => {
-    const words = [];
-    [...el.childNodes].forEach((node) => {
-      if (node.nodeType !== 3) { if (node.nodeName !== 'BR') words.push(node); return; }
-      const frag = document.createDocumentFragment();
-      node.textContent.split(/(\s+)/).forEach((part) => {
-        if (!part) return;
-        if (/^\s+$/.test(part)) { frag.append(' '); return; }
-        const span = document.createElement('span');
-        span.className = 'word';
-        span.style.display = 'inline-block';
-        span.textContent = part;
-        frag.append(span);
-        words.push(span);
-      });
-      node.replaceWith(frag);
-    });
-    return words;
-  };
-
   // Esconde já e revela em cascata quando o grupo entra na tela.
-  const reveal = (selector, { y = 36, delay = 70, duration = 1100, scale } = {}) => {
+  const reveal = (selector, { y = 28, delay = 60, duration = 1000 } = {}) => {
     const groups = new Map();
     $$(selector).forEach((el) => {
       const parent = el.parentElement;
       if (!groups.has(parent)) groups.set(parent, []);
       groups.get(parent).push(el);
-      utils.set(el, { opacity: 0, y, ...(scale ? { scale } : {}) });
+      utils.set(el, { opacity: 0, y });
     });
     const io = new IntersectionObserver((entries) => {
       entries.forEach((en) => {
         if (!en.isIntersecting) return;
         io.unobserve(en.target);
-        animate(groups.get(en.target), {
-          opacity: 1, y: 0, ...(scale ? { scale: 1 } : {}),
-          duration, ease: EASE, delay: stagger(delay),
-        });
+        animate(groups.get(en.target), { opacity: 1, y: 0, duration, ease: EASE, delay: stagger(delay) });
       });
-    }, { rootMargin: '0px 0px -10% 0px' });
+    }, { rootMargin: '0px 0px -8% 0px' });
     groups.forEach((_, parent) => io.observe(parent));
   };
 
-  /* ---------- Hero: timeline de entrada ---------- */
-  const hero = document.querySelector('.hero__card');
-  if (hero) {
-    const title = hero.querySelector('h1');
-    const words = splitWords(title);
-    utils.set(words, { opacity: 0, y: 70, rotate: 4 });
-    utils.set('.hero__content > *', { opacity: 1 }); // o CSS esconde até o JS assumir
-    utils.set(['.hero__mark', '.hero__sub', '.hero__actions'], { opacity: 0, y: 24 });
-
-    createTimeline({ defaults: { ease: EASE, duration: 1300 } })
-      .add('.hero__bg', { scale: { from: 1.18, to: 1 }, duration: 2600, ease: 'outQuart' }, 0)
-      .add('.hero__mark', { opacity: 1, y: 0, rotate: { from: -180, to: 0 }, duration: 1400 }, 150)
-      .add(words, { opacity: 1, y: 0, rotate: 0, delay: stagger(70) }, 300)
-      .add(['.hero__sub', '.hero__actions'], { opacity: 1, y: 0, delay: stagger(120) }, 800);
-
-    // o ✳ gira devagar para sempre
-    animate('.hero__mark', { rotate: '+=360', duration: 18000, ease: 'linear', loop: true, delay: 1600 });
-
-    // parallax: a foto desce um pouco enquanto a página rola
-    animate('.hero__bg', {
+  /* ---------- Palco ---------- */
+  const stage = document.querySelector('.stage');
+  if (stage) {
+    const parts = $$('.stage__text > *');
+    const h1 = stage.querySelector('h1');
+    utils.set(parts, { opacity: 0, y: 40 });
+    utils.set('.stage__bar', { opacity: 0 });
+    createTimeline({ defaults: { ease: EASE, duration: 1400 } })
+      .add(parts, { opacity: 1, y: 0, delay: stagger(140) }, 200)
+      .add('.stage__bar', { opacity: 1, duration: 1000 }, 700);
+    animate('.stage__slides', {
       y: ['0%', '12%'], ease: 'linear',
-      autoplay: onScroll({ target: hero, enter: 'top top', leave: 'top bottom', sync: true }),
+      autoplay: onScroll({ target: stage, enter: 'top top', leave: 'top bottom', sync: true }),
+    });
+    animate(h1, {
+      opacity: [1, 0], y: [0, -60], ease: 'linear',
+      autoplay: onScroll({ target: stage, enter: 'top top', leave: 'center top', sync: true }),
     });
   }
 
-  /* ---------- Topo das páginas de loja / blog ---------- */
-  if (document.querySelector('.page-hero__content')) {
-    animate('.page-hero__content', { opacity: { from: 0, to: 1 }, y: { from: 40, to: 0 }, duration: 1200, ease: EASE, delay: 100 });
-    animate('.page-hero__bg', { scale: { from: 1.15, to: 1 }, duration: 2400, ease: 'outQuart' });
+  /* ---------- Página da loja ---------- */
+  const head = $$('.store-head > *');
+  if (head.length) {
+    utils.set(head, { opacity: 0, y: 24 });
+    animate(head, { opacity: 1, y: 0, duration: 1000, ease: EASE, delay: stagger(80, { start: 100 }) });
+    const tiles = $$('.lb > *, .lb-strip > *');
+    utils.set(tiles, { opacity: 0, scale: 0.97 });
+    animate(tiles, { opacity: 1, scale: 1, duration: 1100, ease: 'outQuart', delay: stagger(70, { start: 300 }) });
   }
-
-  /* ---------- Manifesto: palavras sobem e a foto dentro da frase se abre ---------- */
-  const manifesto = document.querySelector('.manifesto .display');
-  if (manifesto) {
-    const pill = manifesto.querySelector('.inline-img');
-    const words = splitWords(manifesto).filter((w) => w !== pill);
-    utils.set(words, { opacity: 0, y: 40 });
-    if (pill) utils.set(pill, { width: '0em', opacity: 0 });
-    const io = new IntersectionObserver(([en]) => {
-      if (!en.isIntersecting) return;
-      io.disconnect();
-      const tl = createTimeline({ defaults: { ease: EASE, duration: 1100 } })
-        .add(words, { opacity: 1, y: 0, delay: stagger(60) });
-      if (pill) tl.add(pill, { width: '2em', opacity: 1, duration: 1200, ease: 'outElastic(1, .7)' }, 400);
-    }, { rootMargin: '0px 0px -15% 0px' });
-    io.observe(manifesto);
+  if (document.querySelector('.page-hero__content')) {
+    animate('.page-hero__content', { opacity: { from: 0, to: 1 }, y: { from: 30, to: 0 }, duration: 1000, ease: EASE });
   }
 
   /* ---------- Entradas em cascata ---------- */
-  reveal('.manifesto .lead, .newsletter', { y: 24, delay: 120 });
-  reveal('.what__head > *', { y: 30, delay: 120 });
-  reveal('.what__card', { y: 60, delay: 110, scale: 0.96 });
-  reveal('.brands p, .brands li', { y: 16, delay: 50, duration: 900 });
-  reveal('.usecases__text > :not(.usecases__list)', { y: 30, delay: 90 });
-  reveal('.usecases__list li', { y: 16, delay: 60, duration: 900 });
-  reveal('.usecases__card', { y: 60, scale: 0.96 });
-  reveal('.split > *', { y: 24, delay: 100 });
-  reveal('.dir__side', { y: 20 });
-  reveal('.dir__row', { y: 30, delay: 35, duration: 900 });
-  reveal('.dark__head > *', { y: 30, delay: 100 });
-  reveal('.event', { y: 70, delay: 130, scale: 0.95 });
-  reveal('.post', { y: 50, delay: 110 });
-  reveal('.lojista__content > *', { y: 30, delay: 100 });
-  reveal('.visit > div > *', { y: 24, delay: 80 });
-  reveal('.map', { y: 30 });
-  reveal('.gallery img', { y: 30, delay: 60, scale: 0.97 });
-  reveal('.detail__text > *, .detail__aside, .blog-head > *, .feature-post, .article__head > *', { y: 30, delay: 80 });
+  reveal('.intro > *', { y: 30, delay: 90 });
+  reveal('.tile', { y: 50, delay: 60, duration: 1200 });
+  reveal('.spread__photos > *', { y: 60, delay: 120, duration: 1300 });
+  reveal('.spread__text > *', { y: 24, delay: 70 });
+  reveal('.rail-sec__head > *', { y: 24 });
+  reveal('.dish', { y: 40, delay: 80 });
+  reveal('.visit-sec__info > *', { y: 22, delay: 60 });
+  reveal('.post', { y: 36, delay: 90 });
+  reveal('.footer__big', { y: 40 });
+  reveal('.head');
+  reveal('.about > *', { y: 24, delay: 100 });
+  reveal('.store', { y: 30, delay: 70 });
+  reveal('.blog-head > *, .feature-post, .article__head > *', { y: 24, delay: 80 });
 
-  /* ---------- Foto da gastronomia: leve parallax e troca com zoom ---------- */
-  const foodImg = document.getElementById('food-img');
-  if (foodImg) {
+  /* ---------- Fotos grandes com parallax leve ---------- */
+  $$('.spread__a, .lb__cover').forEach((img) => {
+    animate(img, { scale: [1.12, 1], ease: 'linear', autoplay: onScroll({ target: img, enter: 'bottom top', leave: 'top bottom', sync: true }) });
+  });
+
+  /* ---------- Filtro e busca: o que aparece entra de novo ---------- */
+  document.addEventListener('vitrine:change', () => {
+    const visible = $$('.tile:not([hidden])');
+    animate(visible, { opacity: { from: 0, to: 1 }, y: { from: 24, to: 0 }, duration: 700, ease: 'outQuart', delay: stagger(35) });
+  });
+
+  /* ---------- Ficha rápida: abre deslizando ---------- */
+  const ficha = document.getElementById('ficha');
+  if (ficha) {
     new MutationObserver(() => {
-      animate(foodImg, { scale: { from: 1.06, to: 1 }, opacity: { from: 0, to: 1 }, duration: 900, ease: 'outQuart' });
-    }).observe(foodImg, { attributes: true, attributeFilter: ['src'] });
-  }
-
-  /* ---------- Banner do lojista: a foto desliza com o scroll ---------- */
-  const lojista = document.querySelector('.lojista');
-  if (lojista) {
-    utils.set('.lojista__bg', { scale: 1.15 });
-    animate('.lojista__bg', {
-      y: ['-6%', '6%'], ease: 'linear',
-      autoplay: onScroll({ target: lojista, enter: 'bottom top', leave: 'top bottom', sync: true }),
-    });
-  }
-
-  /* ---------- Busca e filtro de lojas: as que aparecem entram de novo ---------- */
-  const replay = () => {
-    const shown = $$('.dir__row:not([hidden])');
-    animate(shown, { opacity: { from: 0, to: 1 }, y: { from: 16, to: 0 }, duration: 600, ease: 'outQuart', delay: stagger(25) });
-  };
-  document.getElementById('filters')?.addEventListener('click', (e) => { if (e.target.closest('.filter')) replay(); });
-
-  /* ---------- Botões escuros: leve "salto" ao passar o mouse ---------- */
-  if (matchMedia('(hover: hover)').matches) {
-    $$('.btn--dark, .btn--light, .newsletter b').forEach((btn) => {
-      btn.addEventListener('mouseenter', () => animate(btn, { scale: [1, 1.05, 1], duration: 500, ease: 'outBack' }));
-    });
+      if (!ficha.open) return;
+      animate(ficha, { opacity: { from: 0, to: 1 }, y: { from: 30, to: 0 }, duration: 600, ease: 'outQuart' });
+      animate($$('.ficha__body > *', ficha), { opacity: { from: 0, to: 1 }, x: { from: 20, to: 0 }, duration: 700, ease: EASE, delay: stagger(50, { start: 120 }) });
+    }).observe(ficha, { attributes: true, attributeFilter: ['open'] });
   }
 })();

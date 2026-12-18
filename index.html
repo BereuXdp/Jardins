@@ -3,21 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Jardins Open Mall — O shopping mais charmoso de Fortaleza</title>
-<meta name="description" content="Moda, gastronomia premiada e natureza em um open mall na Aldeota, Fortaleza. Seg a sáb 09h–21h, dom 11h–21h.">
-<meta name="theme-color" content="#dfeaf5">
+<title>Jardins Open Mall — Lojas, restaurantes e cafés a céu aberto em Fortaleza</title>
+<meta name="description" content="A vitrine do Jardins Open Mall, na Aldeota, Fortaleza: 19 lojas, restaurantes e cafés a céu aberto, com fotos, horários e contatos.">
+<meta name="theme-color" content="#faf8f4">
 <link rel="icon" href="assets/img/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/style.css">
 <script>
   // ao atualizar a página, volta sempre para o topo: não restaura a rolagem nem pula para a #âncora da URL
   history.scrollRestoration = 'manual';
   var navEntry = performance.getEntriesByType('navigation')[0];
   if (navEntry && navEntry.type === 'reload' && location.hash) history.replaceState(null, '', location.pathname + location.search);
-  // liga o layout animado antes do primeiro paint (evita texto piscando e seções mudando de altura);
-  // o motion.js desliga se o anime.js não carregar, e este timeout cobre um CDN que não responde
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     document.documentElement.classList.add('has-motion');
     setTimeout(function () { if (!window.anime) document.documentElement.classList.remove('has-motion'); }, 5000);
@@ -26,168 +24,167 @@
 </head>
 <body>
 
-<header class="nav" id="topo">
-  <div class="nav__inner">
-    <a class="nav__logo" href="#topo" aria-label="Jardins Open Mall, início">
-      <img src="assets/img/logo-branco.png" alt="" width="42" height="39">
-      <span>Jardins<sup>*</sup></span>
-    </a>
-    <nav class="nav__links" id="menu" aria-label="Principal">
-      <a href="#sobre">O Jardins</a>
-      <a href="#lojas">Lojas</a>
-      <a href="#gastronomia">Gastronomia</a>
-      <a href="#agenda">Eventos</a>
-      <a href="blog/index.html">Blog</a>
-      <a class="nav__only-mobile" href="#lojista">Seja um lojista</a>
-      <a class="nav__only-mobile" href="#visite">Contato</a>
+<!-- Menu: barra no topo (vira painel no celular) -->
+<header class="sb" id="topo">
+  <a class="sb__logo" href="#topo" aria-label="Jardins Open Mall, início">
+    <img src="assets/img/logo-branco.png" alt="" width="42" height="39">
+    <span>Jardins <em>Open Mall</em></span>
+  </a>
+  <button class="sb__toggle" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu"><span></span><span></span></button>
+  <div class="sb__panel">
+    <nav class="sb__nav" id="menu" aria-label="Principal">
+      <a href="#vitrine"><i>01</i>Vitrine</a>
+      <a href="#destaque"><i>02</i>Em destaque</a>
+      <a href="#gastronomia"><i>03</i>Restaurantes</a>
+      <a href="#visite"><i>04</i>Visite</a>
+      <a href="blog/index.html"><i>05</i>Blog</a>
     </nav>
-    <div class="nav__cta">
-      <a class="btn btn--dark btn--sm" href="https://maps.google.com/?q=Jardins+Open+Mall,+Av.+Desembargador+Moreira,+1011,+Fortaleza" target="_blank" rel="noopener">Como chegar</a>
-      <button class="nav__toggle" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu"><span></span><span></span></button>
+    <div class="sb__foot">
+      <p class="status-card" aria-live="polite"><i class="dot"></i><span id="status-text">Aberto agora</span> · <span id="status-hours">até 21h</span></p>
+      <p>Av. Desembargador Moreira, 1011<br>Aldeota, Fortaleza</p>
+      <p>Seg a sáb 9h–21h · Dom 11h–21h</p>
+      <div class="sb__social">
+        <a href="https://www.instagram.com/jardinsopenmall/" target="_blank" rel="noopener">Instagram</a>
+        <a href="https://wa.me/5585999240001" target="_blank" rel="noopener">WhatsApp</a>
+      </div>
+      <a class="sb__lojista" href="https://wa.me/5585999240001?text=Ol%C3%A1!%20Tenho%20interesse%20em%20ser%20lojista%20no%20Jardins%20Open%20Mall." target="_blank" rel="noopener">Seja um lojista →</a>
     </div>
   </div>
 </header>
 
 <main>
 
-  <!-- HERO (ref. Haven / BloomFi): card arredondado, foto que se dissolve no céu -->
-  <section class="hero wrap">
-    <div class="hero__card">
-      <picture>
-        <source media="(max-width: 760px)" srcset="assets/img/hero-mobile.webp" type="image/webp">
-        <source srcset="assets/img/hero-1600.webp 1600w, assets/img/hero-2560.webp 2560w" sizes="100vw" type="image/webp">
-        <img class="hero__bg" src="assets/img/hero-1600.jpg" alt="Palmeiras e céu azul sobre o Jardins Open Mall" fetchpriority="high">
-      </picture>
-      <div class="hero__content">
-        <span class="hero__mark" aria-hidden="true">✳</span>
-        <h1>O jardim mais charmoso<br>da cidade.</h1>
-        <p class="hero__sub">Moda, gastronomia premiada e muito verde, a céu aberto, no coração da Aldeota.</p>
-        <div class="hero__actions">
-          <a class="btn btn--dark" href="#lojas">Conheça as lojas</a>
-          <p class="status-card" aria-live="polite"><i class="dot"></i><span id="status-text">Aberto agora</span> · <span id="status-hours">até 21h</span></p>
-        </div>
-      </div>
+  <!-- ABERTURA: foto em tela cheia trocando sozinha, título central e busca -->
+  <section class="stage" aria-label="Abertura">
+    <div class="stage__slides">
+      <figure class="stage__slide is-on" data-store="misaki">
+        <picture>
+          <source media="(max-width: 760px)" srcset="assets/img/respire-mobile.webp" type="image/webp">
+          <source srcset="assets/img/respire-1600.webp 1600w, assets/img/respire-2560.webp 2560w" sizes="100vw" type="image/webp">
+          <img src="assets/img/respire-1600.jpg" alt="Fachada de bambu e palmeiras do Misaki" fetchpriority="high">
+        </picture>
+      </figure>
+      <figure class="stage__slide" data-store="geppos">
+        <picture>
+          <source media="(max-width: 760px)" srcset="assets/img/lojista-mobile.webp" type="image/webp">
+          <source srcset="assets/img/lojista-1600.webp 1600w, assets/img/lojista-2560.webp 2560w" sizes="100vw" type="image/webp">
+          <img src="assets/img/lojista-1600.jpg" alt="Porta de madeira e mesas do Geppos Italiano" loading="lazy">
+        </picture>
+      </figure>
+      <figure class="stage__slide" data-store="nusse-cafe">
+        <picture>
+          <source media="(max-width: 760px)" srcset="assets/img/hero-mobile.webp" type="image/webp">
+          <source srcset="assets/img/hero-1600.webp 1600w, assets/img/hero-2560.webp 2560w" sizes="100vw" type="image/webp">
+          <img src="assets/img/hero-1600.jpg" alt="Palmeiras e céu azul sobre a Nüsse Café" loading="lazy">
+        </picture>
+      </figure>
     </div>
-  </section>
-
-  <!-- MANIFESTO (ref. Haven): título centralizado com foto dentro da frase -->
-  <section class="section manifesto wrap" id="sobre">
-    <h2 class="display center">Onde a natureza<br>encontra o seu <span class="inline-img" aria-hidden="true"><img src="assets/img/porque/natureza.webp" alt=""></span> tempo.</h2>
-    <p class="lead center">Mais do que um lugar para fazer compras: um passeio entre palmeiras, fontes e boas mesas, pensado para encontros em família, com amigos e para celebrar.</p>
-    <a class="newsletter" href="https://wa.me/5585999240001?text=Ol%C3%A1!%20Quero%20receber%20as%20novidades%20do%20Jardins%20Open%20Mall." target="_blank" rel="noopener">
-      <span>Receba novidades, eventos e promoções</span>
-      <b>Quero receber</b>
-    </a>
-  </section>
-
-  <!-- O QUE É (ref. BloomFi): título à esquerda, texto à direita, 3 cards -->
-  <section class="section wrap what">
-    <div class="what__head">
-      <div>
-        <h2 class="display">O que é o Jardins?</h2>
-        <a class="btn btn--dark btn--sm" href="#visite">Planeje sua visita</a>
-      </div>
-      <p class="what__intro">Um open mall na Av. Desembargador Moreira com 19 marcas, restaurantes premiados e áreas verdes com riachos. Tudo ao ar livre, com serviço de manobrista.</p>
+    <div class="stage__text">
+      <p class="label label--light">Open mall · Aldeota · Fortaleza</p>
+      <h1>A vitrine <em>a céu aberto</em> de Fortaleza</h1>
+      <form class="finder" id="finder" role="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="search" id="finder-q" placeholder="Buscar loja ou restaurante" aria-label="Buscar loja ou restaurante" autocomplete="off">
+        <button type="submit">Buscar</button>
+      </form>
+      <div class="finder__chips" id="finder-chips" aria-label="Atalhos por categoria"></div>
     </div>
-    <div class="what__cards">
-      <article class="what__card what__card--photo">
-        <h3>Natureza em cada passo</h3>
-        <p>Sombra, brisa e ar puro: compras sem paredes, entre plantas e fontes.</p>
-        <img src="assets/img/porque/chegar.webp" alt="Calçada com palmeiras em frente às lojas" loading="lazy">
-      </article>
-      <article class="what__card what__card--dark">
-        <h3>Aberto todos<br>os dias</h3>
-        <p>Segunda a sábado das 9h às 21h. Domingo das 11h às 21h.</p>
-      </article>
-      <article class="what__card what__card--dark">
-        <h3>Manobrista<br>na porta</h3>
-        <p>Chegue, entregue a chave e aproveite. O carro fica com a gente.</p>
-      </article>
-    </div>
-    <div class="brands" aria-label="Algumas marcas do Jardins">
-      <p>Marcas que você<br>encontra aqui</p>
-      <ul>
-        <li>Água de Coco</li><li>Geppos</li><li>Misaki</li><li>Le Pain Le Café</li><li>Soluar</li><li>Occhiali</li><li>Nüsse</li>
-      </ul>
-    </div>
-  </section>
-
-  <!-- GASTRONOMIA (ref. BloomFi "Use cases"): lista à esquerda, card com foto à direita -->
-  <section class="section wrap" id="gastronomia">
-    <div class="usecases">
-      <div class="usecases__text">
-        <p class="eyebrow">Gastronomia</p>
-        <h2 class="display">Restaurantes<br>premiados</h2>
-        <p class="lead">Da parrilla argentina ao japonês contemporâneo, com cafés eleitos entre os melhores de Fortaleza.</p>
-        <ul class="usecases__list" id="food-list"></ul>
-      </div>
-      <a class="usecases__card" id="food-card" href="#">
-        <h3 id="food-name"></h3>
-        <p id="food-desc"></p>
-        <span class="usecases__more">Ver restaurante <span aria-hidden="true">→</span></span>
-        <img id="food-img" src="" alt="">
+    <div class="stage__bar">
+      <a class="stage__now" id="stage-now" href="lojas/misaki.html">
+        <small>Em cena</small>
+        <b id="stage-name">Misaki</b>
+        <span id="stage-cat">Gastronomia</span>
       </a>
+      <div class="stage__dots" id="stage-dots"></div>
     </div>
   </section>
 
-  <!-- LOJAS -->
-  <section class="section section--sky" id="lojas">
-    <div class="wrap">
-      <div class="split">
-        <div>
-          <p class="eyebrow">Nossas lojas</p>
-          <h2 class="display">Encontre sua loja</h2>
-        </div>
-        <label class="search">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-          <input type="search" id="store-search" placeholder="Buscar por nome ou categoria" autocomplete="off">
-        </label>
-      </div>
-      <div class="dir">
-        <div class="dir__side">
-          <div class="filters" role="tablist" aria-label="Filtrar lojas" id="filters"></div>
-          <p class="dir__total"><b id="dir-count">19</b> lojas</p>
-        </div>
-        <ul class="dir__list" id="stores"></ul>
-        <p class="dir__empty" id="dir-empty" hidden>Nenhuma loja encontrada. Tente outro nome.</p>
+  <!-- VITRINE: cards das lojas + ficha rápida -->
+  <section class="vitrine-sec" id="vitrine">
+    <div class="intro">
+      <p class="label">01 · Vitrine</p>
+      <h2>Dezenove endereços, <em>um só jardim</em></h2>
+      <p class="intro__text">Moda, gastronomia, cafés e serviços entre palmeiras e calçadas largas. Toque numa loja para ver as fotos, o horário e os contatos.</p>
+    </div>
+    <div class="bar">
+      <div class="tabs" role="tablist" aria-label="Filtrar por categoria" id="filters"></div>
+      <label class="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="search" id="store-search" placeholder="Buscar loja" autocomplete="off">
+      </label>
+    </div>
+    <ul class="mosaic" id="stores"></ul>
+    <div class="more-row"><button type="button" class="btn btn--outline" id="stores-more" hidden>Ver todas as lojas</button></div>
+    <p class="dir__empty" id="dir-empty" hidden>Nenhuma loja encontrada. Tente outro nome.</p>
+  </section>
+
+  <!-- EM DESTAQUE: uma loja em página dupla -->
+  <section class="spread" id="destaque">
+    <div class="spread__photos">
+      <img class="spread__a" src="assets/img/lojas/capas/cabana-del-primo.webp" alt="Fachada e fonte da Cabaña Del Primo" loading="lazy">
+      <img class="spread__b" src="assets/img/lojas/cabana-del-primo/2.jpg" alt="" loading="lazy">
+      <img class="spread__c" src="assets/img/lojas/cabana-del-primo/3.jpg" alt="" loading="lazy">
+    </div>
+    <div class="spread__text">
+      <p class="label">02 · Em destaque</p>
+      <h2>Cabaña <em>Del Primo</em></h2>
+      <p class="spread__lead">Cortes especiais preparados na parrilla, no tradicional estilo argentino e uruguaio, que acentua o sabor e preserva a textura da carne.</p>
+      <ul class="facts">
+        <li><small>Categoria</small><span>Gastronomia</span></li>
+        <li><small>Destaques</small><span>Wagyu, Bife de Tira, Prime Rib</span></li>
+        <li><small>Instagram</small><span><a href="https://www.instagram.com/cabanadelprimo/" target="_blank" rel="noopener">@cabanadelprimo</a></span></li>
+      </ul>
+      <div class="row">
+        <a class="btn btn--dark" href="lojas/cabana-del-primo.html">Ver a loja</a>
+        <button type="button" class="btn btn--outline" data-ficha="cabana-del-primo">Ver fotos</button>
       </div>
     </div>
   </section>
 
-  <!-- EVENTOS (ref. Revolut): faixa escura com cards claros -->
-  <section class="section dark" id="agenda">
-    <div class="wrap">
-      <div class="dark__head">
-        <p class="eyebrow">Eventos</p>
-        <h2 class="display">Todo domingo tem<br>Jardins da Alegria</h2>
-        <p class="lead">Das 17h às 19h, atividades e entretenimento para a família inteira.</p>
+  <!-- RESTAURANTES: trilho horizontal -->
+  <section class="rail-sec" id="gastronomia">
+    <div class="rail-sec__head">
+      <div>
+        <p class="label label--light">03 · Restaurantes &amp; cafés</p>
+        <h2>À mesa, <em>sob as palmeiras</em></h2>
       </div>
-      <div class="events">
-        <article class="event">
-          <img src="assets/img/porque/cultura.webp" alt="Produtos artesanais na feirinha" loading="lazy">
-          <div><span class="tag">Domingos · 17h às 19h</span><h3>Jardins da Alegria</h3><p>Brincadeiras e atrações para as crianças enquanto a família passeia.</p></div>
-        </article>
-        <article class="event">
-          <img src="assets/img/agenda.webp" alt="Quiosque da Doce Lembrança entre palmeiras" loading="lazy">
-          <div><span class="tag">Temporadas</span><h3>Feirinha Charme</h3><p>Artesanato, moda e decoração de expositores locais.</p></div>
-        </article>
-        <article class="event">
-          <img src="assets/img/porque/gastronomia.webp" alt="Salão do Geppos Italiano" loading="lazy">
-          <div><span class="tag">Datas especiais</span><h3>Páscoa, Mães e Arraiá</h3><p>Programação especial nas datas mais celebradas do ano.</p></div>
-        </article>
+      <div class="rail-sec__ctrl">
+        <button type="button" class="round round--light" data-rail="-1" aria-label="Anterior">←</button>
+        <button type="button" class="round round--light" data-rail="1" aria-label="Próximo">→</button>
       </div>
-      <div class="center"><a class="btn btn--light" href="https://www.instagram.com/jardinsopenmall/" target="_blank" rel="noopener">Acompanhe no Instagram</a></div>
     </div>
+    <div class="rail" id="food"></div>
+  </section>
+
+  <!-- VISITE -->
+  <section class="visit-sec" id="visite">
+    <div class="visit-sec__info">
+      <p class="label">04 · Visite</p>
+      <h2>Venha <em>passear</em></h2>
+      <dl class="hours">
+        <div><dt>Segunda a sábado</dt><dd>9h — 21h</dd></div>
+        <div><dt>Domingos</dt><dd>11h — 21h</dd></div>
+        <div><dt>Jardins da Alegria</dt><dd>Dom · 17h — 19h</dd></div>
+      </dl>
+      <ul class="facts">
+        <li><small>Endereço</small><span>Av. Desembargador Moreira, 1011, Aldeota</span></li>
+        <li><small>Estacionamento</small><span>Serviço de manobrista</span></li>
+        <li><small>Telefone</small><span><a href="tel:+5585999240001">(85) 99924-0001</a></span></li>
+      </ul>
+      <div class="row">
+        <a class="btn btn--dark" href="https://maps.google.com/?q=Jardins+Open+Mall,+Av.+Desembargador+Moreira,+1011,+Fortaleza" target="_blank" rel="noopener">Como chegar</a>
+        <a class="btn btn--outline" href="https://wa.me/5585999240001" target="_blank" rel="noopener">WhatsApp</a>
+      </div>
+    </div>
+    <iframe class="map" title="Mapa do Jardins Open Mall" width="800" height="640" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+      src="https://www.google.com/maps?q=Jardins+Open+Mall,+Av.+Desembargador+Moreira,+1011,+Fortaleza&output=embed"></iframe>
   </section>
 
   <!-- BLOG -->
-  <section class="section wrap" id="blog">
-    <div class="split">
-      <div>
-        <p class="eyebrow">Blog</p>
-        <h2 class="display">Histórias do Jardins</h2>
-      </div>
-      <a class="btn btn--outline btn--sm" href="blog/index.html">Ver todos os posts</a>
+  <section class="blog-sec" id="blog">
+    <div class="blog-sec__head">
+      <p class="label">05 · Do blog</p>
+      <a class="link" href="blog/index.html">Todos os posts</a>
     </div>
     <div class="posts"><!-- posts:start -->
       <a class="post" href="blog/antecipe-o-presente-ideal-para-a-sua-mae-no-jardins.html">
@@ -212,68 +209,37 @@
     </div>
   </section>
 
-  <!-- SEJA UM LOJISTA -->
-  <section class="wrap" id="lojista">
-    <div class="lojista">
-      <picture>
-        <source media="(max-width: 760px)" srcset="assets/img/lojista-mobile.webp" type="image/webp">
-        <source srcset="assets/img/lojista-1600.webp" type="image/webp">
-        <img src="assets/img/lojista-1600.jpg" alt="" class="lojista__bg" loading="lazy">
-      </picture>
-      <div class="lojista__content">
-        <h2 class="display">Sua marca no Jardins</h2>
-        <p>Faça parte de um mix selecionado, com público qualificado e um dos endereços mais charmosos de Fortaleza.</p>
-        <a class="btn btn--light" href="https://wa.me/5585999240001?text=Ol%C3%A1!%20Tenho%20interesse%20em%20ser%20lojista%20no%20Jardins%20Open%20Mall." target="_blank" rel="noopener">Quero ser lojista</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- VISITE -->
-  <section class="section wrap" id="visite">
-    <div class="visit">
-      <div>
-        <p class="eyebrow">Visite</p>
-        <h2 class="display">Esperamos você.</h2>
-        <ul class="list">
-          <li><strong>Endereço</strong><span>Av. Desembargador Moreira, 1011, Aldeota, Fortaleza, CE</span></li>
-          <li><strong>Segunda a sábado</strong><span>09h às 21h</span></li>
-          <li><strong>Domingos</strong><span>11h às 21h</span></li>
-          <li><strong>Telefone</strong><span><a href="tel:+5585999240001">(85) 99924-0001</a></span></li>
-        </ul>
-        <div class="row">
-          <a class="btn btn--dark" href="https://wa.me/5585999240001" target="_blank" rel="noopener">Falar no WhatsApp</a>
-          <a class="btn btn--outline" href="https://maps.google.com/?q=Jardins+Open+Mall,+Av.+Desembargador+Moreira,+1011,+Fortaleza" target="_blank" rel="noopener">Abrir no Maps</a>
-        </div>
-      </div>
-      <iframe class="map" title="Mapa do Jardins Open Mall" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
-        src="https://www.google.com/maps?q=Jardins+Open+Mall,+Av.+Desembargador+Moreira,+1011,+Fortaleza&output=embed"></iframe>
-    </div>
-  </section>
-
 </main>
 
 <footer class="footer">
-  <div class="wrap">
-    <div class="footer__top">
-      <a class="nav__logo" href="#topo"><img src="assets/img/logo-branco.png" alt="" width="42" height="39"><span>Jardins<sup>*</sup></span></a>
-      <div class="footer__social">
-        <a href="https://www.instagram.com/jardinsopenmall/" target="_blank" rel="noopener">Instagram</a>
-        <a href="https://www.facebook.com/jardinsopenmall/" target="_blank" rel="noopener">Facebook</a>
-        <a href="https://www.youtube.com/channel/UC2bVi0B774GShx50B3h1hxA/videos" target="_blank" rel="noopener">YouTube</a>
-        <a href="https://wa.me/5585999240001" target="_blank" rel="noopener">WhatsApp</a>
-      </div>
-    </div>
-    <div class="footer__cols">
-      <div><h5>Navegue</h5><a href="#sobre">O Jardins</a><a href="#lojas">Lojas</a><a href="#gastronomia">Gastronomia</a><a href="blog/index.html">Blog</a></div>
-      <div><h5>Para marcas</h5><a href="#lojista">Seja um lojista</a><a href="#visite">Contato</a></div>
-      <div><h5>Horários</h5><p>Seg a sáb · 09h às 21h</p><p>Dom · 11h às 21h</p></div>
-      <div><h5>Endereço</h5><p>Av. Desembargador Moreira, 1011<br>Aldeota, Fortaleza, CE</p></div>
-    </div>
-    <p class="footer__legal">© <span id="year">2026</span> Jardins Open Mall. Todos os direitos reservados.</p>
+  <div class="footer__big">Jardins <em>Open Mall</em></div>
+  <div class="footer__cols">
+    <div><h5>Navegue</h5><a href="#vitrine">Vitrine</a><a href="#gastronomia">Restaurantes</a><a href="blog/index.html">Blog</a></div>
+    <div><h5>Contato</h5><a href="https://wa.me/5585999240001" target="_blank" rel="noopener">WhatsApp</a><a href="https://www.instagram.com/jardinsopenmall/" target="_blank" rel="noopener">Instagram</a><a href="https://www.facebook.com/jardinsopenmall/" target="_blank" rel="noopener">Facebook</a></div>
+    <div><h5>Horários</h5><p>Seg a sáb · 9h às 21h</p><p>Dom · 11h às 21h</p></div>
+    <div><h5>Endereço</h5><p>Av. Desembargador Moreira, 1011<br>Aldeota, Fortaleza, CE</p></div>
   </div>
+  <p class="footer__legal">© <span id="year">2026</span> Jardins Open Mall</p>
 </footer>
 
+<!-- Ficha rápida da loja -->
+<dialog class="ficha" id="ficha" aria-labelledby="ficha-name">
+  <button type="button" class="ficha__close" aria-label="Fechar">×</button>
+  <div class="ficha__gallery">
+    <img id="ficha-img" alt="">
+    <div class="ficha__thumbs" id="ficha-thumbs"></div>
+  </div>
+  <div class="ficha__body">
+    <p class="label" id="ficha-cat"></p>
+    <h2 id="ficha-name"></h2>
+    <p class="ficha__desc" id="ficha-desc"></p>
+    <ul class="facts" id="ficha-facts"></ul>
+    <div class="row" id="ficha-actions"></div>
+  </div>
+</dialog>
+
 <script src="assets/js/data.js"></script>
+<script src="assets/js/gallery.js"></script>
 <script src="assets/js/main.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/animejs@4.2.2/dist/bundles/anime.umd.min.js"></script>
 <script src="assets/js/motion.js"></script>

@@ -22,7 +22,7 @@ const slice = (from, to) => { const a = index.indexOf(from); return index.slice(
 const relink = (html) => html
   .replace(/href="#([^"]*)"/g, (_, id) => `href="../index.html${id && id !== 'topo' ? '#' + id : ''}"`)
   .replace(/(src|href)="(assets|blog|lojas)\//g, '$1="../$2/');
-const HEADER = relink(slice('<a class="promo"', '</header>'));
+const HEADER = relink(slice('<header class="sb"', '</header>'));
 const FOOTER = relink(slice('<footer class="footer">', '</footer>'));
 
 const page = ({ title, description, body, image }) => `<!doctype html>
@@ -30,7 +30,7 @@ const page = ({ title, description, body, image }) => `<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#dfeaf5">
+<meta name="theme-color" content="#faf8f4">
 <title>${esc(title)} | Jardins Open Mall</title>
 <meta name="description" content="${esc(description)}">
 <meta property="og:title" content="${esc(title)}">
@@ -38,7 +38,7 @@ const page = ({ title, description, body, image }) => `<!doctype html>
 ${image ? `<meta property="og:image" content="${esc(image)}">\n` : ''}<link rel="icon" href="../assets/img/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/css/style.css">
 <script>
   // ao atualizar a página, volta sempre para o topo: não restaura a rolagem nem pula para a #âncora da URL
@@ -78,6 +78,15 @@ const write = (rel, html) => {
 };
 
 /* ---------- Lojas ---------- */
+// galeria de cada loja também vai para o navegador (ficha rápida da vitrine na home)
+const galleryFor = (slug) => {
+  const dir = path.join(ROOT, 'assets/img/lojas', slug);
+  if (!fs.existsSync(dir)) return [];
+  return fs.readdirSync(dir).filter((f) => /\.(jpe?g|png|webp)$/i.test(f)).sort((a, b) => parseInt(a) - parseInt(b)).map((f) => `${slug}/${f}`);
+};
+write('assets/js/gallery.js', '// Gerado por tools/build.js: fotos da galeria de cada loja (caminhos dentro de assets/img/lojas/).\nconst GALLERY = ' +
+  JSON.stringify(Object.fromEntries(STORES.map((s) => [s.slug, galleryFor(s.slug)])), null, 0) + ';\n');
+
 const gallery = (s) => {
   const dir = path.join(ROOT, 'assets/img/lojas', s.slug);
   if (!fs.existsSync(dir)) return [];
@@ -89,7 +98,7 @@ const gallery = (s) => {
 const storeCard = (s) => `
       <a class="store" href="${s.slug}.html">
         <img src="../assets/img/lojas/${s.img}" alt="" loading="lazy">
-        <span><small>${CATS[s.cats[0]]}</small><b>${esc(s.name)}</b></span>
+        <span><b>${esc(s.name)}</b><small>${CATS[s.cats[0]]}</small></span>
       </a>`;
 
 const related = (s) => {
@@ -105,47 +114,57 @@ for (const s of STORES) {
   const prev = STORES[(i - 1 + STORES.length) % STORES.length];
   const next = STORES[(i + 1) % STORES.length];
 
+  const strip = imgs.slice(0, imgs.length >= 6 ? 6 : imgs.length >= 4 ? 4 : imgs.length >= 3 ? 3 : imgs.length);
+  const addr = (s.info && s.info['Endereço']) || 'Av. Desembargador Moreira, 1011';
   const body = `
-  <section class="page-hero">
-    <img class="page-hero__bg" src="../assets/img/lojas/${s.img}" alt="Fachada da ${esc(s.name)} no Jardins Open Mall">
-    <div class="page-hero__content wrap">
-      <a class="crumb" href="../index.html#lojas">← Todas as lojas</a>
-      <div class="row">${s.cats.map((c) => `<span class="tag tag--light">${CATS[c]}</span>`).join('')}</div>
-      <h1 class="display-xl">${esc(s.name)}</h1>
+  <section class="wrap store-head">
+    <a class="crumb" href="../index.html#lojas">← Todas as lojas</a>
+    <div>
+      <h1>${esc(s.name)}</h1>
+      <div class="tags">${s.cats.map((c) => `<span class="tag">${CATS[c]}</span>`).join('')}</div>
+    </div>
+    <p class="lead">${esc(s.desc)}</p>
+  </section>
+
+  <section class="wrap lb" aria-label="Fotos e informações da ${esc(s.name)}">
+    <img class="lb__cover" src="../assets/img/lojas/${s.img}" alt="Fachada da ${esc(s.name)} no Jardins Open Mall">
+    <div class="lb__info">
+      <p class="label label--light">Informações</p>
+      <ul class="list">
+        <li><strong>Onde</strong><span>${esc(addr)}, Aldeota</span></li>
+        ${info.filter(([k]) => k !== 'Endereço').map(([k, v]) => `<li><strong>${esc(k)}</strong><span>${k === 'E-mail' ? `<a href="mailto:${esc(v)}">${esc(v)}</a>` : esc(v)}</span></li>`).join('\n        ')}
+        <li><strong>Horário do Jardins</strong><span>Seg a sáb 9h–21h · Dom 11h–21h</span></li>
+        <li><strong>Instagram</strong><span><a href="https://www.instagram.com/${s.ig}/" target="_blank" rel="noopener">@${esc(s.ig)}</a></span></li>
+      </ul>
+      <div class="row">
+        ${s.wa ? `<a class="btn btn--light" href="https://wa.me/${s.wa}" target="_blank" rel="noopener">Falar no WhatsApp</a>` : ''}
+        <a class="btn btn--ghost" href="${MAPS}" target="_blank" rel="noopener">Como chegar</a>
+      </div>
+    </div>
+  </section>
+${strip.length ? `
+  <section class="wrap lb-strip" style="--n:${strip.length > 4 ? 3 : strip.length}" aria-label="Mais fotos da ${esc(s.name)}">
+    ${strip.map((src) => `<img src="${src}" alt="" loading="lazy">`).join('\n    ')}
+  </section>
+` : ''}
+  <section class="section wrap about">
+    <p class="label">Sobre a loja</p>
+    <div class="about__text">
+      ${s.about.map((p) => `<p>${esc(p)}</p>`).join('\n      ')}
     </div>
   </section>
 
-  <section class="section wrap detail">
-    <div class="detail__text">
-      ${s.about.map((p, k) => `<p class="${k === 0 ? 'detail__lead' : ''}">${esc(p)}</p>`).join('\n      ')}
-    </div>
-    <aside class="detail__aside">
-      <ul class="list">
-        <li><strong>Onde</strong><span>${esc((s.info && s.info['Endereço']) || 'Jardins Open Mall, Av. Desembargador Moreira, 1011')}</span></li>
-        ${info.filter(([k]) => k !== 'Endereço').map(([k, v]) => `<li><strong>${esc(k)}</strong><span>${k === 'E-mail' ? `<a href="mailto:${esc(v)}">${esc(v)}</a>` : esc(v)}</span></li>`).join('\n        ')}
-        <li><strong>Horário do mall</strong><span>Seg a sáb 09h–21h · Dom 11h–21h</span></li>
-      </ul>
-      <div class="row">
-        ${s.wa ? `<a class="btn btn--gold" href="https://wa.me/${s.wa}" target="_blank" rel="noopener">Falar no WhatsApp</a>` : ''}
-        <a class="btn btn--outline" href="https://www.instagram.com/${s.ig}/" target="_blank" rel="noopener">@${esc(s.ig)}</a>
-        <a class="btn btn--outline" href="${MAPS}" target="_blank" rel="noopener">Como chegar</a>
+  <section class="section section--bone">
+    <div class="wrap">
+      <div class="head">
+        <h2>Você também vai gostar</h2>
+        <div class="row">
+          <a class="btn btn--outline btn--sm" href="${prev.slug}.html">← ${esc(prev.name)}</a>
+          <a class="btn btn--outline btn--sm" href="${next.slug}.html">${esc(next.name)} →</a>
+        </div>
       </div>
-    </aside>
-  </section>
-${imgs.length > 1 ? `
-  <section class="wrap gallery" aria-label="Fotos da ${esc(s.name)}">
-    ${imgs.map((src) => `<img src="${src}" alt="" loading="lazy">`).join('\n    ')}
-  </section>
-` : ''}
-  <section class="section wrap">
-    <div class="split">
-      <h2 class="display">Você também<br><em>vai gostar</em></h2>
-      <div class="row">
-        <a class="btn btn--outline btn--sm" href="${prev.slug}.html">← ${esc(prev.name)}</a>
-        <a class="btn btn--outline btn--sm" href="${next.slug}.html">${esc(next.name)} →</a>
+      <div class="stores">${related(s).map(storeCard).join('')}
       </div>
-    </div>
-    <div class="stores stores--related">${related(s).map(storeCard).join('')}
     </div>
   </section>`;
 

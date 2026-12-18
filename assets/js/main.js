@@ -1,167 +1,232 @@
 const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 // páginas em subpastas (lojas/, blog/) definem data-base="../" no <body>
 const BASE = document.body.dataset.base || '';
 const imgPath = (s) => `${BASE}assets/img/lojas/${s.img}`;
 const storeUrl = (s) => `${BASE}lojas/${s.slug}.html`;
+const bySlug = (slug) => STORES.find((s) => s.slug === slug);
+const catLabel = (s) => s.cats.map((c) => CATS[c]).join(' · ');
 
-/* ---------- Menu mobile ---------- */
-const nav = $('.nav');
-const toggle = $('.nav__toggle');
-const isOpen = () => nav.hasAttribute('data-open');
+/* ---------- Menu: barra no topo; vira painel no celular ---------- */
+const sb = $('.sb');
+const toggle = $('.sb__toggle');
+const isOpen = () => sb.hasAttribute('data-open');
 const setMenu = (open) => {
-  nav.toggleAttribute('data-open', open);
+  sb.toggleAttribute('data-open', open);
   toggle.setAttribute('aria-expanded', open);
   toggle.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu');
   document.body.classList.toggle('menu-open', open);
 };
 toggle.addEventListener('click', () => setMenu(!isOpen()));
-$('#menu').addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false); });
-// fecha com Esc, com toque no fundo escurecido (o próprio .nav) e ao voltar para o layout desktop
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && isOpen()) { setMenu(false); toggle.focus(); }
-});
-nav.addEventListener('click', (e) => { if (e.target === nav && isOpen()) setMenu(false); });
+$('.sb__panel').addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && isOpen()) { setMenu(false); toggle.focus(); } });
 matchMedia('(min-width: 1101px)').addEventListener('change', (e) => { if (e.matches) setMenu(false); });
+// o menu ganha fundo verde depois que a abertura começa a sair da tela
+const onScrollNav = () => sb.toggleAttribute('data-scrolled', scrollY > 40);
+addEventListener('scroll', onScrollNav, { passive: true });
+onScrollNav();
 
-/* ---------- Página atual no menu ---------- */
-const section = location.pathname.includes('/blog/') ? 'blog/' : location.pathname.includes('/lojas/') ? '#lojas' : null;
-if (section) {
-  document.querySelectorAll('#menu a').forEach((a) => {
-    if (a.getAttribute('href').includes(section)) a.setAttribute('aria-current', 'page');
-  });
+// página atual no menu
+const here = location.pathname.includes('/blog/') ? 'blog/' : location.pathname.includes('/lojas/') ? '#vitrine' : null;
+if (here) $$('#menu a').forEach((a) => { if (a.getAttribute('href').includes(here)) a.setAttribute('aria-current', 'page'); });
+// na home, marca a seção que está na tela
+const homeLinks = $$('#menu a[href^="#"]');
+if (homeLinks.length) {
+  const spy = new IntersectionObserver((entries) => entries.forEach((en) => {
+    if (!en.isIntersecting) return;
+    homeLinks.forEach((a) => a.toggleAttribute('aria-current', a.getAttribute('href') === '#' + en.target.id));
+  }), { rootMargin: '-45% 0px -50% 0px' });
+  homeLinks.forEach((a) => { const t = document.getElementById(a.getAttribute('href').slice(1)); if (t) spy.observe(t); });
 }
 
 /* ---------- Status aberto/fechado (horário de Fortaleza) ---------- */
 const now = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Fortaleza' }));
 if ($('#year')) $('#year').textContent = now.getFullYear();
-
-const card = $('.status-card');
-if (card) {
+const status = $('.status-card');
+if (status) {
   const day = now.getDay();
   const mins = now.getHours() * 60 + now.getMinutes();
   const openAt = day === 0 ? 11 * 60 : 9 * 60;
-  const closeAt = 21 * 60;
-  const isOpen = mins >= openAt && mins < closeAt;
-  card.toggleAttribute('data-closed', !isOpen);
-  $('#status-text').textContent = isOpen ? 'Aberto agora' : 'Fechado agora';
-  if (isOpen) $('#status-hours').textContent = 'até 21h';
-  else {
-    const tomorrow = (day + 1) % 7;
-    $('#status-hours').textContent = mins < openAt ? `abre às ${day === 0 ? '11h' : '9h'}` : `abre amanhã às ${tomorrow === 0 ? '11h' : '9h'}`;
-  }
+  const open = mins >= openAt && mins < 21 * 60;
+  status.toggleAttribute('data-closed', !open);
+  $('#status-text').textContent = open ? 'Aberto agora' : 'Fechado agora';
+  const tomorrow = (day + 1) % 7;
+  $('#status-hours').textContent = open ? 'até 21h'
+    : mins < openAt ? `abre às ${day === 0 ? '11h' : '9h'}` : `abre amanhã às ${tomorrow === 0 ? '11h' : '9h'}`;
 }
 
-/* ---------- Gastronomia: lista à esquerda troca o card com foto ---------- */
-const FOOD = ['cabana-del-primo', 'geppos', 'misaki', 'le-pain-le-cafe', 'boali', 'nusse-cafe'];
-const foodList = $('#food-list');
-if (foodList) {
-  const items = FOOD.map((slug) => STORES.find((x) => x.slug === slug));
-  const card = $('#food-card');
-  foodList.innerHTML = items.map((s, k) => `<li><button type="button" role="tab" aria-selected="${k === 0}" data-k="${k}">${s.name}<small>${s.short || CATS[s.cats[0]]}</small></button></li>`).join('');
-  const pick = (k) => {
-    const s = items[k];
-    foodList.querySelectorAll('button').forEach((b2, j) => b2.setAttribute('aria-selected', j === k));
-    card.classList.add('is-swapping');
-    setTimeout(() => {
-      card.href = storeUrl(s);
-      $('#food-name').textContent = s.name;
-      $('#food-desc').textContent = s.desc;
-      const img = $('#food-img');
-      img.src = imgPath(s);
-      img.alt = s.name;
-      card.classList.remove('is-swapping');
-    }, card.dataset.ready ? 220 : 0);
-    card.dataset.ready = '1';
-  };
-  foodList.addEventListener('click', (e) => { const btn = e.target.closest('button'); if (btn) pick(Number(btn.dataset.k)); });
-  foodList.addEventListener('mouseover', (e) => {
-    const btn = e.target.closest('button');
-    if (btn && matchMedia('(hover: hover)').matches && btn.getAttribute('aria-selected') !== 'true') pick(Number(btn.dataset.k));
-  });
-  pick(0);
-}
-
-/* ---------- Menu ganha fundo depois que a página rola ---------- */
-const markNav = () => nav.toggleAttribute('data-scrolled', scrollY > 8);
-addEventListener('scroll', markNav, { passive: true });
-markNav();
-
-/* ---------- Lojas: busca + filtro por categoria ---------- */
-const storesEl = $('#stores');
-const filtersEl = $('#filters');
-if (storesEl) {
-  const norm = (t) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-  storesEl.innerHTML = STORES.map((s) => `
-    <li class="dir__row" data-cats="${s.cats.join(' ')}" data-text="${norm(s.name + ' ' + s.cats.map((c) => CATS[c]).join(' '))}">
-      <a href="${storeUrl(s)}">
-        <img class="dir__thumb" src="${imgPath(s)}" alt="" loading="lazy">
-        <span class="dir__name">${s.name}</span>
-        <span class="dir__cat">${s.cats.map((c) => CATS[c]).join(' · ')}</span>
-      </a>
-    </li>`).join('');
-
-  const counts = Object.fromEntries(Object.keys(CATS).map((k) => [k, STORES.filter((s) => s.cats.includes(k)).length]));
-  filtersEl.innerHTML = [['all', 'Todas', STORES.length], ...Object.entries(CATS).map(([k, v]) => [k, v, counts[k]])]
-    .map(([k, v, n], i) => `<button class="filter" role="tab" aria-selected="${i === 0}" data-filter="${k}"><span>${v}</span><sup>${n}</sup></button>`)
-    .join('');
-
-  const search = $('#store-search');
-  let cat = 'all';
-  const apply = () => {
-    const q = norm(search?.value.trim() || '');
-    let shown = 0;
-    storesEl.querySelectorAll('.dir__row').forEach((el) => {
-      el.hidden = (cat !== 'all' && !el.dataset.cats.split(' ').includes(cat)) || (q && !el.dataset.text.includes(q));
-      if (!el.hidden) shown += 1;
-    });
-    $('#dir-count').textContent = shown;
-    $('#dir-empty').hidden = shown > 0;
-  };
-  filtersEl.addEventListener('click', (e) => {
-    const btn = e.target.closest('.filter');
-    if (!btn) return;
-    filtersEl.querySelectorAll('.filter').forEach((b) => b.setAttribute('aria-selected', b === btn));
-    cat = btn.dataset.filter;
-    apply();
-  });
-  search?.addEventListener('input', apply);
-
-  // "Buscar loja" do menu leva até a seção e já abre o campo de busca
-  document.querySelectorAll('[data-focus-search]').forEach((a) => a.addEventListener('click', () => {
-    setTimeout(() => search?.focus({ preventScroll: true }), 500);
-  }));
-}
-
-/* ---------- Banner em carrossel ---------- */
-const hero = $('.hero');
-if (hero && hero.querySelector('.hero__slide')) {
-  const slides = [...hero.querySelectorAll('.hero__slide')];
-  const dots = [...hero.querySelectorAll('.hero__dots button')];
-  let i = 0, timer = 0;
+/* ---------- Abertura: troca de foto a cada 6s, busca e atalhos ---------- */
+const stage = $('.stage');
+if (stage) {
+  const slides = $$('.stage__slide', stage);
+  const dots = $('#stage-dots');
+  dots.innerHTML = slides.map((s, k) => `<button type="button" aria-label="Foto ${k + 1}: ${bySlug(s.dataset.store).name}"><span></span></button>`).join('');
+  const dotBtns = $$('button', dots);
+  let i = 0;
+  let timer;
   const show = (n) => {
     i = (n + slides.length) % slides.length;
-    slides.forEach((s, k) => { s.classList.toggle('is-active', k === i); s.toggleAttribute('inert', k !== i); });
-    dots.forEach((d, k) => d.setAttribute('aria-selected', k === i));
+    slides.forEach((s, k) => s.classList.toggle('is-on', k === i));
+    dotBtns.forEach((b, k) => {
+      b.removeAttribute('aria-current');
+      void b.offsetWidth; // reinicia a barrinha
+      if (k === i) b.setAttribute('aria-current', 'true');
+    });
+    const s = bySlug(slides[i].dataset.store);
+    $('#stage-name').textContent = s.name;
+    $('#stage-cat').textContent = catLabel(s);
+    $('#stage-now').href = storeUrl(s);
+    clearTimeout(timer);
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) timer = setTimeout(() => show(i + 1), 6000);
   };
-  const play = () => { clearInterval(timer); if (!matchMedia('(prefers-reduced-motion: reduce)').matches) timer = setInterval(() => show(i + 1), 6000); };
-  $('.hero__arrow--prev', hero).addEventListener('click', () => { show(i - 1); play(); });
-  $('.hero__arrow--next', hero).addEventListener('click', () => { show(i + 1); play(); });
-  dots.forEach((d, k) => d.addEventListener('click', () => { show(k); play(); }));
-  // pausa enquanto o mouse está em cima e quando a aba não está visível
-  hero.addEventListener('mouseenter', () => clearInterval(timer));
-  hero.addEventListener('mouseleave', play);
-  document.addEventListener('visibilitychange', () => (document.hidden ? clearInterval(timer) : play()));
-  // arrastar no celular
-  let x0 = null;
-  hero.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
-  hero.addEventListener('touchend', (e) => {
-    if (x0 === null) return;
-    const dx = e.changedTouches[0].clientX - x0;
-    if (Math.abs(dx) > 40) { show(i + (dx < 0 ? 1 : -1)); play(); }
-    x0 = null;
-  });
+  dotBtns.forEach((b, k) => b.addEventListener('click', () => show(k)));
   show(0);
-  play();
+
+  // atalhos por categoria: filtram a vitrine e descem até ela
+  const CHIPS = ['gastronomia', 'cafes', 'moda', 'acessorios', 'infantil', 'servicos'];
+  $('#finder-chips').innerHTML = CHIPS.map((k) => `<button type="button" data-go="${k}">${CATS[k]}</button>`).join('');
+  const goVitrine = () => $('#vitrine').scrollIntoView({ behavior: 'smooth' });
+  $('#finder-chips').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-go]');
+    if (!b) return;
+    const search = $('#store-search');
+    if (search.value) { search.value = ''; search.dispatchEvent(new Event('input')); }
+    $(`#filters [data-filter="${b.dataset.go}"]`)?.click();
+    goVitrine();
+  });
+  // busca: leva o texto para a busca da vitrine
+  $('#finder').addEventListener('submit', (e) => {
+    e.preventDefault();
+    $('#filters [data-filter="all"]')?.click();
+    const search = $('#store-search');
+    search.value = $('#finder-q').value;
+    search.dispatchEvent(new Event('input'));
+    goVitrine();
+  });
+}
+
+/* ---------- Vitrine: cards, filtros e busca ---------- */
+const mosaic = $('#stores');
+if (mosaic) {
+  const norm = (t) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  const sorted = [...STORES].sort((a, b) => a.name.localeCompare(b.name, 'pt'));
+  const second = (s) => (typeof GALLERY !== 'undefined' && GALLERY[s.slug] && GALLERY[s.slug][0]) || null;
+  mosaic.innerHTML = sorted.map((s) => {
+    const b = second(s);
+    return `
+    <li class="tile" data-cats="${s.cats.join(' ')}" data-text="${norm(s.name + ' ' + catLabel(s))}">
+      <button type="button" class="tile__photo" data-ficha="${s.slug}" aria-label="Ver fotos da ${s.name}">
+        <img class="tile__a" src="${imgPath(s)}" alt="" loading="lazy">
+        ${b ? `<img class="tile__b" src="${BASE}assets/img/lojas/${b}" alt="" loading="lazy">` : ''}
+        <span class="tile__more">Ver fotos +</span>
+      </button>
+      <div class="tile__body">
+        <small>${catLabel(s)}</small>
+        <h3><a href="${storeUrl(s)}">${s.name}</a></h3>
+        <p>${s.short || s.desc}</p>
+        <a class="tile__link" href="${storeUrl(s)}">Página da loja →</a>
+      </div>
+    </li>`;
+  }).join('');
+
+  const count = (k) => STORES.filter((s) => s.cats.includes(k)).length;
+  const filters = $('#filters');
+  filters.innerHTML = [['all', 'Todas', STORES.length], ...Object.keys(CATS).map((k) => [k, CATS[k], count(k)])]
+    .map(([k, v, n], idx) => `<button class="tab" role="tab" aria-selected="${idx === 0}" data-filter="${k}">${v}<sup>${n}</sup></button>`).join('');
+
+  const search = $('#store-search');
+  const more = $('#stores-more');
+  let cat = 'all';
+  let expanded = false;
+  // sem filtro nem busca, mostra só duas linhas de cards; o botão abre o resto
+  const cols = () => getComputedStyle(mosaic).gridTemplateColumns.split(' ').length;
+  const apply = () => {
+    const q = norm(search.value.trim());
+    const limit = expanded || cat !== 'all' || q ? Infinity : cols() * 2;
+    let matches = 0;
+    $$('.tile', mosaic).forEach((t) => {
+      const ok = (cat === 'all' || t.dataset.cats.split(' ').includes(cat)) && (!q || t.dataset.text.includes(q));
+      if (ok) matches += 1;
+      t.hidden = !ok || matches > limit;
+    });
+    $('#dir-empty').hidden = matches > 0;
+    more.hidden = matches <= limit;
+    more.textContent = `Ver todas as ${STORES.length} lojas`;
+    document.dispatchEvent(new CustomEvent('vitrine:change'));
+  };
+  more.addEventListener('click', () => { expanded = true; apply(); });
+  let lastCols = cols();
+  addEventListener('resize', () => { if (cols() !== lastCols) { lastCols = cols(); apply(); } });
+  filters.addEventListener('click', (e) => {
+    const b = e.target.closest('.tab');
+    if (!b) return;
+    cat = b.dataset.filter;
+    $$('.tab', filters).forEach((x) => x.setAttribute('aria-selected', x === b));
+    apply();
+  });
+  search.addEventListener('input', apply);
+  apply();
+}
+
+/* ---------- Ficha rápida da loja ---------- */
+const ficha = $('#ficha');
+if (ficha) {
+  const big = $('#ficha-img');
+  const open = (slug) => {
+    const s = bySlug(slug);
+    const photos = [s.img, ...((typeof GALLERY !== 'undefined' && GALLERY[slug]) || [])].map((p) => `${BASE}assets/img/lojas/${p}`);
+    big.src = photos[0];
+    big.alt = `Foto da ${s.name}`;
+    $('#ficha-thumbs').innerHTML = photos.length > 1
+      ? photos.map((p, k) => `<button type="button" data-src="${p}" aria-label="Foto ${k + 1}"${k === 0 ? ' aria-current="true"' : ''}><img src="${p}" alt="" loading="lazy"></button>`).join('')
+      : '';
+    $('#ficha-cat').textContent = catLabel(s);
+    $('#ficha-name').textContent = s.name;
+    $('#ficha-desc').textContent = s.desc;
+    const info = Object.entries(s.info || {});
+    const addr = (s.info && s.info['Endereço']) || 'Av. Desembargador Moreira, 1011';
+    $('#ficha-facts').innerHTML = [
+      ['Onde', addr],
+      ...info.filter(([k]) => k !== 'Endereço' && k !== 'E-mail'),
+      ['Horário', 'Seg a sáb 9h–21h · Dom 11h–21h'],
+    ].map(([k, v]) => `<li><small>${k}</small><span>${v}</span></li>`).join('');
+    $('#ficha-actions').innerHTML = `
+      <a class="btn btn--dark" href="${storeUrl(s)}">Página da loja</a>
+      ${s.wa ? `<a class="btn btn--outline" href="https://wa.me/${s.wa}" target="_blank" rel="noopener">WhatsApp</a>` : ''}
+      <a class="btn btn--outline" href="https://www.instagram.com/${s.ig}/" target="_blank" rel="noopener">@${s.ig}</a>`;
+    ficha.showModal();
+    document.body.classList.add('ficha-open');
+  };
+  document.addEventListener('click', (e) => {
+    const t = e.target.closest('[data-ficha]');
+    if (t) open(t.dataset.ficha);
+  });
+  $('#ficha-thumbs').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-src]');
+    if (!b) return;
+    big.src = b.dataset.src;
+    $$('#ficha-thumbs button').forEach((x) => x.toggleAttribute('aria-current', x === b));
+  });
+  $('.ficha__close').addEventListener('click', () => ficha.close());
+  ficha.addEventListener('click', (e) => { if (e.target === ficha) ficha.close(); }); // clique no fundo
+  ficha.addEventListener('close', () => document.body.classList.remove('ficha-open'));
+}
+
+/* ---------- Restaurantes: trilho horizontal ---------- */
+const FOOD = ['cabana-del-primo', 'geppos', 'misaki', 'le-pain-le-cafe', 'nusse-cafe', 'boali'];
+const rail = $('#food');
+if (rail) {
+  rail.innerHTML = FOOD.map((slug, k) => {
+    const s = bySlug(slug);
+    return `<a class="dish" href="${storeUrl(s)}">
+      <figure><img src="${imgPath(s)}" alt="${s.name}" loading="lazy"></figure>
+      <span class="dish__n">${String(k + 1).padStart(2, '0')}</span>
+      <h3>${s.name}</h3><p>${s.short || catLabel(s)}</p>
+    </a>`;
+  }).join('');
+  $$('[data-rail]').forEach((b) => b.addEventListener('click', () => {
+    rail.scrollBy({ left: Number(b.dataset.rail) * rail.clientWidth * 0.8, behavior: 'smooth' });
+  }));
 }
 
 /* ---------- Ao atualizar, começa do topo (o <head> já tira a #âncora da URL) ---------- */
@@ -169,109 +234,27 @@ if (performance.getEntriesByType('navigation')[0]?.type === 'reload') {
   addEventListener('load', () => scrollTo({ top: 0, behavior: 'instant' }));
 }
 
-/* ---------- Navegação lateral: pontos por seção (home) + voltar ao topo ---------- */
-const RAIL = [
-  ['sobre', 'O Jardins'], ['gastronomia', 'Gastronomia'], ['lojas', 'Lojas'], ['agenda', 'Agenda'],
-  ['blog', 'Blog'], ['lojista', 'Seja um lojista'], ['visite', 'Visite'],
-].filter(([id]) => document.getElementById(id));
+/* ---------- Voltar ao topo ---------- */
+const up = document.createElement('button');
+up.className = 'to-top';
+up.type = 'button';
+up.setAttribute('aria-label', 'Voltar ao topo');
+up.textContent = '↑';
+document.body.append(up);
+up.addEventListener('click', () => { scrollTo({ top: 0 }); if (location.hash) history.replaceState(null, '', location.pathname); });
+const updateUp = () => up.toggleAttribute('data-visible', scrollY > innerHeight * 0.8);
+addEventListener('scroll', updateUp, { passive: true });
+updateUp();
 
-const side = document.createElement('div');
-side.className = 'side';
-side.innerHTML = `
-  ${RAIL.length ? `<nav class="side__rail" aria-label="Seções da página">
-    ${RAIL.map(([id, label]) => `<a href="#${id}" class="side__dot" data-id="${id}"><span>${label}</span></a>`).join('')}
-  </nav>` : ''}
-  <button class="side__top" type="button" aria-label="Voltar ao topo">
-    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-  </button>`;
-document.body.append(side);
-
-$('.side__top', side).addEventListener('click', () => {
-  scrollTo({ top: 0 });
-  if (location.hash) history.replaceState(null, '', location.pathname);
+/* ---------- Mapa: o Google não se redesenha quando o espaço muda; recarrega se a largura mudar bastante ---------- */
+$$('iframe.map').forEach((f) => {
+  let w = f.offsetWidth;
+  let t;
+  new ResizeObserver(() => {
+    clearTimeout(t);
+    t = setTimeout(() => {
+      const nw = f.offsetWidth;
+      if (nw && Math.abs(nw - w) > 60) { w = nw; f.src = f.src; }
+    }, 400);
+  }).observe(f);
 });
-
-// aparece só depois de passar do topo da página
-const updateSide = () => side.toggleAttribute('data-visible', scrollY > innerHeight * 0.6);
-addEventListener('scroll', updateSide, { passive: true });
-updateSide();
-
-// marca a seção que está no meio da tela
-if (RAIL.length) {
-  const dots = Object.fromEntries([...side.querySelectorAll('.side__dot')].map((d) => [d.dataset.id, d]));
-  const spy = new IntersectionObserver((entries) => {
-    entries.forEach((en) => {
-      if (!en.isIntersecting) return;
-      Object.values(dots).forEach((d) => d.removeAttribute('aria-current'));
-      dots[en.target.id].setAttribute('aria-current', 'true');
-    });
-  }, { rootMargin: '-45% 0px -50% 0px' });
-  RAIL.forEach(([id]) => spy.observe(document.getElementById(id)));
-}
-
-/* ---------- Por que o Jardins: slide lateral ----------
-   Desktop com animação: a seção fica fixa e o scroll vertical move a faixa para o lado.
-   Celular / movimento reduzido: carrossel nativo com arraste e scroll-snap. */
-const porque = $('.porque');
-if (porque) {
-  const NAV_H = 64;
-  const pin = $('.porque__pin', porque);
-  const track = $('.porque__track', porque);
-  const cards = [...track.children];
-  const bar = $('.porque__bar span', porque);
-  const count = $('.porque__count b', porque);
-  const [prev, next] = porque.querySelectorAll('.porque__arrow');
-  const wide = matchMedia('(min-width: 861px)');
-  let overflow = 0;
-  const pinned = () => porque.hasAttribute('data-pinned');
-  const travel = () => pin.offsetHeight - (innerHeight - NAV_H);
-
-  const setUI = (p) => {
-    const n = cards.length - 1;
-    bar.style.transform = `scaleX(${Math.max(1 / cards.length, p)})`;
-    count.textContent = String(Math.round(p * n) + 1).padStart(2, '0');
-    prev.disabled = p <= 0.01;
-    next.disabled = p >= 0.99;
-  };
-  const update = () => {
-    if (pinned()) {
-      const p = Math.min(1, Math.max(0, (NAV_H - pin.getBoundingClientRect().top) / travel())) || 0;
-      track.style.transform = `translate3d(${-p * overflow}px, 0, 0)`;
-      // o trilho lateral cobriria os cards enquanto a faixa está fixa na tela
-      const r = pin.getBoundingClientRect();
-      document.body.classList.toggle('porque-active', r.top < innerHeight * 0.5 && r.bottom > innerHeight * 0.5);
-      setUI(p);
-    } else {
-      const max = track.scrollWidth - track.clientWidth;
-      setUI(max > 0 ? track.scrollLeft / max : 0);
-    }
-  };
-  const layout = () => {
-    const on = wide.matches && document.documentElement.classList.contains('has-motion') && !porque.hasAttribute('data-no-pin');
-    porque.toggleAttribute('data-pinned', on);
-    track.style.transform = '';
-    pin.style.height = '';
-    if (on) {
-      overflow = Math.max(0, track.scrollWidth - track.clientWidth);
-      pin.style.height = `${innerHeight - NAV_H + overflow}px`;
-    }
-    update();
-  };
-  const go = (dir) => {
-    const n = cards.length - 1;
-    if (pinned()) {
-      const p = (NAV_H - pin.getBoundingClientRect().top) / travel();
-      const i = Math.min(n, Math.max(0, Math.round(p * n) + dir));
-      scrollTo({ top: pin.getBoundingClientRect().top + scrollY - NAV_H + (travel() * i) / n });
-    } else {
-      track.scrollBy({ left: dir * (cards[0].offsetWidth + 20), behavior: 'smooth' });
-    }
-  };
-  prev.addEventListener('click', () => go(-1));
-  next.addEventListener('click', () => go(1));
-  addEventListener('scroll', () => requestAnimationFrame(update), { passive: true });
-  track.addEventListener('scroll', update, { passive: true });
-  addEventListener('resize', layout);
-  addEventListener('load', layout);
-  layout();
-}
