@@ -181,6 +181,16 @@ const postCard = (p, base = '') => `
         <p>${esc(p.excerpt)}</p>
       </a>`;
 
+// card do carrossel "Acontece no Jardins" da home
+const eventCard = (p) => `
+      <a class="event" href="blog/${p.slug}.html">
+        <figure><img src="${postImg(p, 0)}" alt="" loading="lazy"><span class="event__status">Do blog</span></figure>
+        <small>${esc(p.cat)} · ${fmtDate(p.date)}</small>
+        <h3>${esc(p.title)}</h3>
+        <p>${esc(p.excerpt)}</p>
+        <span class="event__more">Explorar <i>→</i></span>
+      </a>`;
+
 const blogBody = `
   <section class="section wrap blog-head">
     <p class="eyebrow eyebrow--gold">Blog do Jardins</p>
@@ -240,7 +250,7 @@ for (const p of POSTS) {
 const START = '<!-- posts:start -->';
 const END = '<!-- posts:end -->';
 if (index.includes(START)) {
-  const cards = POSTS.slice(0, 3).map((p) => postCard(p, 'blog/').replace(/\.\.\/assets/g, 'assets')).join('');
+  const cards = POSTS.slice(0, 5).map((p) => eventCard(p).replace(/\.\.\/assets/g, 'assets')).join('');
   const updated = index.replace(new RegExp(`${START}[\\s\\S]*?${END}`), `${START}${cards}\n      ${END}`);
   fs.writeFileSync(path.join(ROOT, 'index.html'), updated);
 }

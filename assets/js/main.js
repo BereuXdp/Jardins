@@ -27,7 +27,7 @@ addEventListener('scroll', onScrollNav, { passive: true });
 onScrollNav();
 
 // página atual no menu
-const here = location.pathname.includes('/blog/') ? 'blog/' : location.pathname.includes('/lojas/') ? '#vitrine' : null;
+const here = location.pathname.includes('/blog/') ? '#acontece' : location.pathname.includes('/lojas/') ? '#vitrine' : null;
 if (here) $$('#menu a').forEach((a) => { if (a.getAttribute('href').includes(here)) a.setAttribute('aria-current', 'page'); });
 // na home, marca a seção que está na tela
 const homeLinks = $$('#menu a[href^="#"]');
@@ -226,6 +226,34 @@ if (rail) {
   }).join('');
   $$('[data-rail]').forEach((b) => b.addEventListener('click', () => {
     rail.scrollBy({ left: Number(b.dataset.rail) * rail.clientWidth * 0.8, behavior: 'smooth' });
+  }));
+}
+
+/* ---------- Faixa de marcas: nomes das lojas correndo (lista duplicada para o loop não ter emenda) ---------- */
+const brands = $('#brands');
+if (brands) {
+  const list = [...STORES].sort((a, b) => a.name.localeCompare(b.name, 'pt'))
+    .map((s) => `<a href="${storeUrl(s)}">${s.name}</a>`).join('');
+  brands.innerHTML = `<div class="brands__set">${list}</div><div class="brands__set" aria-hidden="true" inert>${list}</div>`;
+}
+
+/* ---------- Números do shopping ---------- */
+const stats = $('#stats');
+if (stats) {
+  const food = STORES.filter((s) => s.cats.some((c) => c === 'gastronomia' || c === 'cafes')).length;
+  stats.innerHTML = [
+    [STORES.length, 'Lojas e serviços', '#vitrine'],
+    [food, 'Restaurantes e cafés', '#gastronomia'],
+    [7, 'Dias por semana', '#visite'],
+    ['12<em>h</em>', 'Abertos por dia', '#visite'],
+  ].map(([n, t, href]) => `<li><a href="${href}"><b>${n}</b><span>${t} <i>→</i></span></a></li>`).join('');
+}
+
+/* ---------- Acontece: setas do carrossel ---------- */
+const happen = $('#happen');
+if (happen) {
+  $$('[data-happen]').forEach((b) => b.addEventListener('click', () => {
+    happen.scrollBy({ left: Number(b.dataset.happen) * happen.clientWidth * 0.8, behavior: 'smooth' });
   }));
 }
 

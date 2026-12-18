@@ -36,8 +36,8 @@
       <a href="#vitrine"><i>01</i>Vitrine</a>
       <a href="#destaque"><i>02</i>Em destaque</a>
       <a href="#gastronomia"><i>03</i>Restaurantes</a>
-      <a href="#visite"><i>04</i>Visite</a>
-      <a href="blog/index.html"><i>05</i>Blog</a>
+      <a href="#acontece"><i>04</i>Acontece</a>
+      <a href="#visite"><i>05</i>Visite</a>
     </nav>
     <div class="sb__foot">
       <p class="status-card" aria-live="polite"><i class="dot"></i><span id="status-text">Aberto agora</span> · <span id="status-hours">até 21h</span></p>
@@ -99,6 +99,11 @@
     </div>
   </section>
 
+  <!-- MARCAS: faixa com o nome das lojas correndo (o main.js preenche) -->
+  <div class="brands" aria-label="Lojas do Jardins">
+    <div class="brands__track" id="brands"></div>
+  </div>
+
   <!-- VITRINE: cards das lojas + ficha rápida -->
   <section class="vitrine-sec" id="vitrine">
     <div class="intro">
@@ -106,6 +111,7 @@
       <h2>Dezenove endereços, <em>um só jardim</em></h2>
       <p class="intro__text">Moda, gastronomia, cafés e serviços entre palmeiras e calçadas largas. Toque numa loja para ver as fotos, o horário e os contatos.</p>
     </div>
+    <ul class="stats" id="stats"></ul>
     <div class="bar">
       <div class="tabs" role="tablist" aria-label="Filtrar por categoria" id="filters"></div>
       <label class="search">
@@ -156,11 +162,73 @@
     <div class="rail" id="food"></div>
   </section>
 
+  <!-- ACONTECE: eventos e novidades em carrossel, com selo de status -->
+  <section class="happen" id="acontece">
+    <div class="happen__head">
+      <div>
+        <p class="label">04 · Acontece no Jardins</p>
+        <h2>Eventos, novidades <em>e encontros</em></h2>
+        <p class="happen__lead">O que está rolando entre as palmeiras: programação da semana, lançamentos das lojas e dicas do nosso blog.</p>
+      </div>
+      <div class="happen__ctrl">
+        <a class="link" href="blog/index.html">Todos os posts</a>
+        <button type="button" class="round" data-happen="-1" aria-label="Anterior">←</button>
+        <button type="button" class="round" data-happen="1" aria-label="Próximo">→</button>
+      </div>
+    </div>
+    <div class="happen__rail" id="happen">
+      <a class="event" href="#visite">
+        <figure><img src="assets/img/agenda.webp" alt="" loading="lazy"><span class="event__status event__status--live">Todo domingo</span></figure>
+        <small>Programação · 17h às 19h</small>
+        <h3>Jardins da Alegria</h3>
+        <p>Todo domingo, no fim da tarde, o Jardins recebe a programação Jardins da Alegria. Passe para conferir.</p>
+        <span class="event__more">Explorar <i>→</i></span>
+      </a><!-- posts:start -->
+      <a class="event" href="blog/antecipe-o-presente-ideal-para-a-sua-mae-no-jardins.html">
+        <figure><img src="assets/img/blog/antecipe-o-presente-ideal-para-a-sua-mae-no-jardins/0.jpg" alt="" loading="lazy"><span class="event__status">Do blog</span></figure>
+        <small>Dicas do Jardins · 15 de abril de 2024</small>
+        <h3>Antecipe o presente ideal para a sua mãe no Jardins</h3>
+        <p>Celebre o Dia das Mães de uma forma única e encantadora no Jardins Open Mall! Este ano, antecipe-se e surpreenda sua mãe com o presente mais charmoso da…</p>
+        <span class="event__more">Explorar <i>→</i></span>
+      </a>
+      <a class="event" href="blog/celebre-a-pascoa-com-delicias-irresistiveis-no-jardins-open-mall.html">
+        <figure><img src="assets/img/blog/celebre-a-pascoa-com-delicias-irresistiveis-no-jardins-open-mall/0.jpg" alt="" loading="lazy"><span class="event__status">Do blog</span></figure>
+        <small>Gastronomia · 27 de março de 2024</small>
+        <h3>Celebre a Páscoa com Delícias Irresistíveis no Jardins Open Mall</h3>
+        <p>Com a Páscoa se aproximando, é hora de começar a pensar nas delícias que irão adoçar nossos dias e reunir a família em torno da mesa. E para tornar essa…</p>
+        <span class="event__more">Explorar <i>→</i></span>
+      </a>
+      <a class="event" href="blog/guepardo-no-jardins.html">
+        <figure><img src="assets/img/blog/guepardo-no-jardins/0.jpg" alt="" loading="lazy"><span class="event__status">Do blog</span></figure>
+        <small>Dicas do Jardins · 1 de março de 2024</small>
+        <h3>Guepardo no Jardins</h3>
+        <p>O veículo off-road Guepardo, uma criação da nova montadora cearense Adventures Off Road, estará em exposição pela primeira vez, apresentando suas duas…</p>
+        <span class="event__more">Explorar <i>→</i></span>
+      </a>
+      <a class="event" href="blog/explore-o-jardins-conheca-alguns-beneficios-do-nosso-strip-center-integrado-a-natureza.html">
+        <figure><img src="assets/img/blog/explore-o-jardins-conheca-alguns-beneficios-do-nosso-strip-center-integrado-a-natureza/0.jpg" alt="" loading="lazy"><span class="event__status">Do blog</span></figure>
+        <small>Jardins · 16 de fevereiro de 2024</small>
+        <h3>Explore o Jardins: Conheça alguns benefícios do nosso strip-center integrado à natureza.</h3>
+        <p>Você já pensou em fazer compras cercado pela beleza da natureza? Os shoppings abertos cheios de elementos naturais estão se tornando uma tendência crescente,…</p>
+        <span class="event__more">Explorar <i>→</i></span>
+      </a>
+      <a class="event" href="blog/outubro-rosa-no-jardins.html">
+        <figure><img src="assets/img/blog/outubro-rosa-no-jardins/0.jpg" alt="" loading="lazy"><span class="event__status">Do blog</span></figure>
+        <small>Saúde · 19 de outubro de 2023</small>
+        <h3>Outubro Rosa no Jardins</h3>
+        <p>O mês de outubro é marcado pela campanha Outubro Rosa, com o objetivo conscientizar as mulheres sobre a importância da prevenção e do diagnóstico precoce do…</p>
+        <span class="event__more">Explorar <i>→</i></span>
+      </a>
+      <!-- posts:end -->
+    </div>
+  </section>
+
   <!-- VISITE -->
   <section class="visit-sec" id="visite">
     <div class="visit-sec__info">
-      <p class="label">04 · Visite</p>
+      <p class="label">05 · Visite</p>
       <h2>Venha <em>passear</em></h2>
+      <p class="hours__head"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Horário de funcionamento</p>
       <dl class="hours">
         <div><dt>Segunda a sábado</dt><dd>9h — 21h</dd></div>
         <div><dt>Domingos</dt><dd>11h — 21h</dd></div>
@@ -180,42 +248,13 @@
       src="https://www.google.com/maps?q=Jardins+Open+Mall,+Av.+Desembargador+Moreira,+1011,+Fortaleza&output=embed"></iframe>
   </section>
 
-  <!-- BLOG -->
-  <section class="blog-sec" id="blog">
-    <div class="blog-sec__head">
-      <p class="label">05 · Do blog</p>
-      <a class="link" href="blog/index.html">Todos os posts</a>
-    </div>
-    <div class="posts"><!-- posts:start -->
-      <a class="post" href="blog/antecipe-o-presente-ideal-para-a-sua-mae-no-jardins.html">
-        <img src="assets/img/blog/antecipe-o-presente-ideal-para-a-sua-mae-no-jardins/0.jpg" alt="" loading="lazy">
-        <span class="tag">Dicas do Jardins</span>
-        <h3>Antecipe o presente ideal para a sua mãe no Jardins</h3>
-        <p>Celebre o Dia das Mães de uma forma única e encantadora no Jardins Open Mall! Este ano, antecipe-se e surpreenda sua mãe com o presente mais charmoso da…</p>
-      </a>
-      <a class="post" href="blog/celebre-a-pascoa-com-delicias-irresistiveis-no-jardins-open-mall.html">
-        <img src="assets/img/blog/celebre-a-pascoa-com-delicias-irresistiveis-no-jardins-open-mall/0.jpg" alt="" loading="lazy">
-        <span class="tag">Gastronomia</span>
-        <h3>Celebre a Páscoa com Delícias Irresistíveis no Jardins Open Mall</h3>
-        <p>Com a Páscoa se aproximando, é hora de começar a pensar nas delícias que irão adoçar nossos dias e reunir a família em torno da mesa. E para tornar essa…</p>
-      </a>
-      <a class="post" href="blog/guepardo-no-jardins.html">
-        <img src="assets/img/blog/guepardo-no-jardins/0.jpg" alt="" loading="lazy">
-        <span class="tag">Dicas do Jardins</span>
-        <h3>Guepardo no Jardins</h3>
-        <p>O veículo off-road Guepardo, uma criação da nova montadora cearense Adventures Off Road, estará em exposição pela primeira vez, apresentando suas duas…</p>
-      </a>
-      <!-- posts:end -->
-    </div>
-  </section>
-
 </main>
 
 <footer class="footer">
   <div class="footer__big">Jardins <em>Open Mall</em></div>
   <div class="footer__cols">
-    <div><h5>Navegue</h5><a href="#vitrine">Vitrine</a><a href="#gastronomia">Restaurantes</a><a href="blog/index.html">Blog</a></div>
-    <div><h5>Contato</h5><a href="https://wa.me/5585999240001" target="_blank" rel="noopener">WhatsApp</a><a href="https://www.instagram.com/jardinsopenmall/" target="_blank" rel="noopener">Instagram</a><a href="https://www.facebook.com/jardinsopenmall/" target="_blank" rel="noopener">Facebook</a></div>
+    <div><h5>Navegue</h5><a href="#vitrine">Vitrine</a><a href="#gastronomia">Restaurantes</a><a href="#acontece">Acontece</a><a href="blog/index.html">Blog</a></div>
+    <div><h5>Redes sociais</h5><a href="https://wa.me/5585999240001" target="_blank" rel="noopener">WhatsApp</a><a href="https://www.instagram.com/jardinsopenmall/" target="_blank" rel="noopener">Instagram</a><a href="https://www.facebook.com/jardinsopenmall/" target="_blank" rel="noopener">Facebook</a></div>
     <div><h5>Horários</h5><p>Seg a sáb · 9h às 21h</p><p>Dom · 11h às 21h</p></div>
     <div><h5>Endereço</h5><p>Av. Desembargador Moreira, 1011<br>Aldeota, Fortaleza, CE</p></div>
   </div>

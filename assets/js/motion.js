@@ -73,6 +73,9 @@
   reveal('.dish', { y: 40, delay: 80 });
   reveal('.visit-sec__info > *', { y: 22, delay: 60 });
   reveal('.post', { y: 36, delay: 90 });
+  reveal('.stats li', { y: 24, delay: 90 });
+  reveal('.happen__head > *', { y: 24 });
+  reveal('.event', { y: 40, delay: 90 });
   reveal('.footer__big', { y: 40 });
   reveal('.head');
   reveal('.about > *', { y: 24, delay: 100 });
