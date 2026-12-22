@@ -145,11 +145,14 @@ body[data-base] main { padding-top: var(--top); }
 .finder__chips button { padding: 9px 15px; border: 1px solid rgba(255,255,255,.4); background: rgba(255,255,255,.08); backdrop-filter: blur(6px); color: #fff; cursor: pointer; font: 400 10px/1 var(--font); letter-spacing: .2em; text-transform: uppercase; transition: background-color .25s, color .25s; }
 .finder__chips button:hover { background: #fff; color: var(--ink); }
 .stage__bar { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 20px var(--pad) 26px; border-top: 1px solid rgba(255,255,255,.18); }
-.stage__now { display: flex; align-items: baseline; gap: 14px; }
-.stage__now small { font-size: 10px; letter-spacing: .24em; text-transform: uppercase; color: var(--gold-2); }
-.stage__now b { font: 400 26px/1.1 var(--serif); }
-.stage__now span { font-size: 10px; letter-spacing: .2em; text-transform: uppercase; opacity: .75; }
+.stage__now { display: grid; grid-template-columns: auto auto; grid-template-areas: "small small" "name go" "cat go"; align-items: center; column-gap: 28px; row-gap: 4px; text-shadow: 0 2px 18px rgba(0,0,0,.45); }
+.stage__now small { grid-area: small; font-size: 10px; letter-spacing: .26em; text-transform: uppercase; color: var(--gold-2); }
+.stage__now b { grid-area: name; font: 400 clamp(30px, 3vw, 44px)/1 var(--serif); color: #fff; white-space: nowrap; }
+.stage__now b .ch { display: inline-block; }
+.stage__now > span { grid-area: cat; font-size: 11px; letter-spacing: .22em; text-transform: uppercase; opacity: .8; }
+.stage__go { grid-area: go; align-self: end; padding-bottom: 3px; border-bottom: 1px solid currentColor; color: var(--gold-2); font-style: normal; font-size: 11px; line-height: 1; letter-spacing: .2em; text-transform: uppercase; transition: transform .3s; }
 .stage__now:hover b { font-style: italic; }
+.stage__now:hover .stage__go { transform: translateX(4px); }
 .stage__dots { display: flex; gap: 10px; }
 .stage__dots button { position: relative; width: 64px; height: 2px; padding: 0; border: 0; background: rgba(255,255,255,.3); cursor: pointer; }
 .stage__dots button::before { content: ""; position: absolute; inset: -12px 0; }
@@ -161,8 +164,10 @@ body[data-base] main { padding-top: var(--top); }
   .finder { padding-left: 14px; }
   .finder button { padding: 0 16px; }
   .finder__chips { gap: 6px; }
-  .stage__now b { font-size: 21px; }
-  .stage__now span { display: none; }
+  .stage__now b { font-size: 26px; }
+  .stage__now { column-gap: 14px; }
+  .stage__go { font-size: 10px; }
+  .stage__now > span { display: none; }
   .stage__dots button { width: 36px; }
 }
 @keyframes progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
@@ -360,7 +365,6 @@ body.menu-open .to-top, body.ficha-open .to-top { opacity: 0; pointer-events: no
 .brands { overflow: hidden; padding: 22px 0; background: var(--green-2); color: var(--cream); border-top: 1px solid rgba(236,228,211,.08); }
 .brands__track { display: flex; width: max-content; animation: brands 60s linear infinite; }
 .brands__set { display: flex; }
-.brands:hover .brands__track { animation-play-state: paused; }
 .brands__track a { display: flex; align-items: center; gap: 36px; padding-right: 36px; font: italic 400 clamp(22px, 2.2vw, 30px)/1 var(--serif); white-space: nowrap; color: rgba(236,228,211,.82); transition: color .2s; }
 .brands__track a::after { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--gold-2); }
 .brands__track a:hover { color: #fff; }
@@ -386,6 +390,7 @@ body.menu-open .to-top, body.ficha-open .to-top { opacity: 0; pointer-events: no
 .happen .round:hover { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 .happen__rail { display: flex; gap: 20px; padding: 0 var(--pad); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--pad); scrollbar-width: none; }
 .happen__rail::-webkit-scrollbar { display: none; }
+.happen__rail[data-auto] { scroll-snap-type: none; }
 .event { flex: 0 0 clamp(280px, 30vw, 420px); scroll-snap-align: start; display: grid; gap: 10px; align-content: start; }
 .event figure { position: relative; margin: 0 0 8px; overflow: hidden; aspect-ratio: 7 / 5; background: var(--bone); }
 .event img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.4s var(--ease); }
@@ -450,3 +455,33 @@ body.menu-open .to-top, body.ficha-open .to-top { opacity: 0; pointer-events: no
   .list li { flex-direction: column; gap: 2px; }
   .list span { text-align: left; }
 }
+
+/* ---------- Cantos arredondados em tudo ---------- */
+:root { --r: 22px; --r-sm: 12px; }
+/* botões e campos em pílula */
+.btn, .sb__lojista, .finder, .finder button, .finder__chips button, .tag, .tile__more { border-radius: 999px; }
+.tab { padding: 9px 15px; border: 1px solid var(--line-2); border-radius: 999px; }
+.tab:hover { border-color: var(--ink); }
+.tab[aria-selected="true"] { border-color: var(--ink); background: var(--ink); color: var(--bg); }
+.tab[aria-selected="true"] sup { color: var(--gold-2); }
+.tabs { gap: 8px; }
+.search { height: 42px; padding: 0 16px; border: 1px solid var(--line-2); border-radius: 999px; }
+.stage__dots button, .stage__dots button span { border-radius: 2px; }
+/* fotos e cards */
+.tile__photo, .dish figure, .post img, .spread__photos img, .event figure, .event img,
+.lb__cover, .lb__info, .lb-strip img, .store img, .gallery img, .feature-post img, .article__cover, .article__body img,
+.page-hero { border-radius: var(--r); overflow: hidden; }
+.ficha { border-radius: calc(var(--r) + 6px); }
+.ficha__thumbs button { border-radius: var(--r-sm); }
+/* mapa da seção Visite: cartão arredondado com respiro */
+.visit-sec .map { align-self: center; width: calc(100% - var(--pad)); height: calc(100% - var(--pad) * 2); margin-block: var(--pad); border-radius: var(--r); }
+@media (max-width: 860px) {
+  .visit-sec .map { width: calc(100% - var(--pad) * 2); height: 340px; margin: 0 var(--pad) var(--pad); }
+  .ficha { border-radius: var(--r); }
+}
+
+/* ---------- Motion: barra de progresso e palavras do título ---------- */
+.scroll-progress { position: fixed; top: 0; left: 0; right: 0; z-index: 200; height: 3px; background: var(--gold-2); transform: scaleX(0); transform-origin: 0 50%; pointer-events: none; }
+.stage h1 .word { display: inline-block; }
+.has-motion .stage h1 { opacity: 0; }
+.tile__photo, .spread__photos img { transform-style: preserve-3d; will-change: transform; }

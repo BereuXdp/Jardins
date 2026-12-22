@@ -20,10 +20,10 @@
   var navEntry = performance.getEntriesByType('navigation')[0];
   if (navEntry && navEntry.type === 'reload' && location.hash) history.replaceState(null, '', location.pathname + location.search);
   // liga o layout animado antes do primeiro paint (evita texto piscando e seções mudando de altura);
-  // o motion.js desliga se o anime.js não carregar, e este timeout cobre um CDN que não responde
+  // o motion.js desliga se o Motion não carregar, e este timeout cobre um CDN que não responde
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     document.documentElement.classList.add('has-motion');
-    setTimeout(function () { if (!window.anime) document.documentElement.classList.remove('has-motion'); }, 5000);
+    setTimeout(function () { if (!window.Motion) document.documentElement.classList.remove('has-motion'); }, 5000);
   }
 </script>
 </head>
@@ -140,7 +140,7 @@
 
 <script src="../assets/js/data.js"></script>
 <script src="../assets/js/main.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/animejs@4.2.2/dist/bundles/anime.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/motion@15.0.3/dist/motion.min.js"></script>
 <script src="../assets/js/motion.js"></script>
 </body>
 </html>

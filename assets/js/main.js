@@ -75,6 +75,7 @@ if (stage) {
     const s = bySlug(slides[i].dataset.store);
     $('#stage-name').textContent = s.name;
     $('#stage-cat').textContent = catLabel(s);
+    document.dispatchEvent(new CustomEvent('stage:change'));
     $('#stage-now').href = storeUrl(s);
     clearTimeout(timer);
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) timer = setTimeout(() => show(i + 1), 6000);
@@ -249,11 +250,54 @@ if (stats) {
   ].map(([n, t, href]) => `<li><a href="${href}"><b>${n}</b><span>${t} <i>→</i></span></a></li>`).join('');
 }
 
-/* ---------- Acontece: setas do carrossel ---------- */
+/* ---------- Acontece: cards passando devagar sozinhos, em loop; setas continuam funcionando ---------- */
 const happen = $('#happen');
 if (happen) {
+  const SPEED = 28; // pixels por segundo
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let pausedUntil = 0;
+  let hovering = false;
+  let visible = false;
+  if (!reduced) {
+    // duplica os cards para o loop não ter fim; as cópias ficam fora da leitura de tela e do Tab
+    const originals = [...happen.children];
+    originals.forEach((card) => {
+      const copy = card.cloneNode(true);
+      copy.setAttribute('aria-hidden', 'true');
+      copy.querySelectorAll('a, button').forEach((el) => el.setAttribute('tabindex', '-1'));
+      happen.append(copy);
+    });
+    happen.setAttribute('data-auto', '');
+    let pos = happen.scrollLeft;
+    let last = performance.now();
+    // distância exata de um ciclo: do primeiro card até a cópia dele
+    const half = () => happen.children[originals.length].offsetLeft - originals[0].offsetLeft;
+    const tick = (now) => {
+      const dt = Math.min(now - last, 100) / 1000;
+      last = now;
+      if (visible && !hovering && now > pausedUntil && !document.hidden) {
+        if (Math.abs(happen.scrollLeft - pos) > 2) pos = happen.scrollLeft; // a pessoa arrastou
+        pos += SPEED * dt;
+        if (pos >= half()) pos -= half();
+        happen.scrollLeft = pos;
+      } else {
+        pos = happen.scrollLeft; // parado (mouse em cima, seta ou toque): só acompanha a posição
+      }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+    new IntersectionObserver(([en]) => { visible = en.isIntersecting; }).observe(happen);
+    happen.addEventListener('focusin', () => { hovering = true; });
+    happen.addEventListener('focusout', () => { hovering = false; });
+    ['touchstart', 'wheel'].forEach((ev) => happen.addEventListener(ev, () => { pausedUntil = performance.now() + 3000; }, { passive: true }));
+  }
   $$('[data-happen]').forEach((b) => b.addEventListener('click', () => {
-    happen.scrollBy({ left: Number(b.dataset.happen) * happen.clientWidth * 0.8, behavior: 'smooth' });
+    pausedUntil = performance.now() + 1200;
+    const step = Number(b.dataset.happen) * happen.clientWidth * 0.8;
+    if (!reduced && step < 0 && happen.scrollLeft + step < 0) {
+      happen.scrollLeft += happen.children[happen.children.length / 2].offsetLeft - happen.children[0].offsetLeft;
+    }
+    happen.scrollBy({ left: step, behavior: 'smooth' });
   }));
 }
 

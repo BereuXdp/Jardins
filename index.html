@@ -18,7 +18,7 @@
   if (navEntry && navEntry.type === 'reload' && location.hash) history.replaceState(null, '', location.pathname + location.search);
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     document.documentElement.classList.add('has-motion');
-    setTimeout(function () { if (!window.anime) document.documentElement.classList.remove('has-motion'); }, 5000);
+    setTimeout(function () { if (!window.Motion) document.documentElement.classList.remove('has-motion'); }, 5000);
   }
 </script>
 </head>
@@ -94,6 +94,7 @@
         <small>Em cena</small>
         <b id="stage-name">Misaki</b>
         <span id="stage-cat">Gastronomia</span>
+        <i class="stage__go" aria-hidden="true">Conhecer →</i>
       </a>
       <div class="stage__dots" id="stage-dots"></div>
     </div>
@@ -280,7 +281,7 @@
 <script src="assets/js/data.js"></script>
 <script src="assets/js/gallery.js"></script>
 <script src="assets/js/main.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/animejs@4.2.2/dist/bundles/anime.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/motion@15.0.3/dist/motion.min.js"></script>
 <script src="assets/js/motion.js"></script>
 </body>
 </html>
