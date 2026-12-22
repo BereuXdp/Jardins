@@ -125,8 +125,8 @@ body[data-base] main { padding-top: var(--top); }
 .has-motion :is(.stage__text > *, .stage__bar, .store-head > *, .lb > *, .page-hero__content) { opacity: 0; }
 
 /* ---------- Abertura: foto em tela cheia, título central e busca ---------- */
-.stage { position: relative; isolation: isolate; height: 100svh; min-height: 640px; overflow: hidden; color: #fff; display: grid; grid-template-rows: minmax(0, 1fr) auto; }
-.stage__slides { position: absolute; inset: 0; z-index: -2; }
+.stage { position: relative; isolation: isolate; height: 100svh; min-height: 640px; overflow: hidden; color: #fff; background: #14201a; display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+.stage__slides { position: absolute; inset: -16% 0 0; z-index: -2; } /* sobra em cima para o parallax não abrir uma faixa vazia */
 .stage__slide { position: absolute; inset: 0; margin: 0; opacity: 0; transition: opacity 1.4s var(--ease); }
 .stage__slide.is-on { opacity: 1; }
 .stage__slide img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.06); transition: transform 7s linear; }
