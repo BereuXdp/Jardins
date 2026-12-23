@@ -7,9 +7,9 @@
 <meta name="description" content="A vitrine do Jardins Open Mall, na Aldeota, Fortaleza: 15 lojas, restaurantes e cafés a céu aberto, com fotos, horários e contatos.">
 <meta name="theme-color" content="#faf8f4">
 <link rel="icon" href="assets/img/favicon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="preload" href="assets/fonts/cormorant-garamond-italic-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/cormorant-garamond-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/jost-300.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/style.css">
 <script>
   // ao atualizar a página, volta sempre para o topo: não restaura a rolagem nem pula para a #âncora da URL
@@ -59,35 +59,47 @@
     <div class="stage__slides">
       <figure class="stage__slide is-on" data-store="misaki">
         <picture>
+          <source media="(max-width: 760px)" srcset="assets/img/respire-m750.avif 750w, assets/img/respire-m1080.avif 1080w" sizes="100vw" type="image/avif">
           <source media="(max-width: 760px)" srcset="assets/img/respire-mobile.webp" type="image/webp">
+          <source srcset="assets/img/respire-1600.avif 1600w, assets/img/respire-2560.avif 2560w" sizes="100vw" type="image/avif">
           <source srcset="assets/img/respire-1600.webp 1600w, assets/img/respire-2560.webp 2560w" sizes="100vw" type="image/webp">
           <img src="assets/img/respire-1600.jpg" alt="Fachada de bambu e palmeiras do Misaki" fetchpriority="high">
         </picture>
       </figure>
       <figure class="stage__slide" data-store="geppos">
         <picture>
-          <source media="(max-width: 760px)" srcset="assets/img/lojista-mobile.webp" type="image/webp">
-          <source srcset="assets/img/lojista-1600.webp 1600w, assets/img/lojista-2560.webp 2560w" sizes="100vw" type="image/webp">
-          <img src="assets/img/lojista-1600.jpg" alt="Porta de madeira e mesas do Geppos Italiano" loading="lazy">
+          <source media="(max-width: 760px)" data-srcset="assets/img/lojista-m750.avif 750w, assets/img/lojista-m1080.avif 1080w" sizes="100vw" type="image/avif">
+          <source media="(max-width: 760px)" data-srcset="assets/img/lojista-mobile.webp" type="image/webp">
+          <source data-srcset="assets/img/lojista-1600.avif 1600w, assets/img/lojista-2560.avif 2560w" sizes="100vw" type="image/avif">
+          <source data-srcset="assets/img/lojista-1600.webp 1600w, assets/img/lojista-2560.webp 2560w" sizes="100vw" type="image/webp">
+          <img data-src="assets/img/lojista-1600.jpg" alt="Porta de madeira e mesas do Geppos Italiano">
         </picture>
       </figure>
       <figure class="stage__slide" data-store="cabana-del-primo">
         <picture>
-          <source media="(max-width: 760px)" srcset="assets/img/cabana-hero-mobile.webp" type="image/webp">
-          <source srcset="assets/img/cabana-hero-1600.webp 1600w, assets/img/cabana-hero-2560.webp 2560w" sizes="100vw" type="image/webp">
-          <img src="assets/img/cabana-hero-1600.jpg" alt="Fonte e jardim na entrada da Cabaña Del Primo" loading="lazy">
+          <source media="(max-width: 760px)" data-srcset="assets/img/cabana-hero-m750.avif 750w, assets/img/cabana-hero-m1080.avif 1080w" sizes="100vw" type="image/avif">
+          <source media="(max-width: 760px)" data-srcset="assets/img/cabana-hero-mobile.webp" type="image/webp">
+          <source data-srcset="assets/img/cabana-hero-1600.avif 1600w, assets/img/cabana-hero-2560.avif 2560w" sizes="100vw" type="image/avif">
+          <source data-srcset="assets/img/cabana-hero-1600.webp 1600w, assets/img/cabana-hero-2560.webp 2560w" sizes="100vw" type="image/webp">
+          <img data-src="assets/img/cabana-hero-1600.jpg" alt="Fonte e jardim na entrada da Cabaña Del Primo">
         </picture>
       </figure>
     </div>
     <div class="stage__text">
       <p class="label label--light">Open mall · Aldeota · Fortaleza</p>
-      <h1>Um oásis <em>para aproveitar</em> Fortaleza.</h1>
+      <h1><span class="word" style="--i:0">Um</span> <span class="word" style="--i:1">oásis</span> <em><span class="word" style="--i:2">para</span> <span class="word" style="--i:3">aproveitar</span></em> <span class="word" style="--i:4">Fortaleza.</span></h1>
       <form class="finder" id="finder" role="search">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         <input type="search" id="finder-q" placeholder="Buscar loja ou restaurante" aria-label="Buscar loja ou restaurante" autocomplete="off">
         <button type="submit">Buscar</button>
       </form>
-      <div class="finder__chips" id="finder-chips" aria-label="Atalhos por categoria"></div>
+      <div class="finder__chips" id="finder-chips" aria-label="Atalhos por categoria">
+        <button type="button" data-go="gastronomia">Gastronomia</button>
+        <button type="button" data-go="cafes">Cafés e Doces</button>
+        <button type="button" data-go="moda">Moda</button>
+        <button type="button" data-go="acessorios">Acessórios</button>
+        <button type="button" data-go="servicos">Serviços</button>
+      </div>
     </div>
     <div class="stage__bar">
       <a class="stage__now" id="stage-now" href="lojas/misaki.html">
@@ -128,9 +140,9 @@
   <!-- EM DESTAQUE: uma loja em página dupla -->
   <section class="spread" id="destaque">
     <div class="spread__photos">
-      <img class="spread__a" src="assets/img/lojas/capas/cabana-del-primo.webp" alt="Fachada e fonte da Cabaña Del Primo" loading="lazy">
-      <img class="spread__b" src="assets/img/lojas/cabana-del-primo/2.jpg" alt="" loading="lazy">
-      <img class="spread__c" src="assets/img/lojas/cabana-del-primo/3.jpg" alt="" loading="lazy">
+      <img class="spread__a" src="assets/img/lojas/capas/cabana-del-primo.webp" srcset="assets/img/lojas/capas/mini/cabana-del-primo.webp 480w, assets/img/lojas/capas/cabana-del-primo.webp 1000w" sizes="(max-width: 860px) 54vw, 30vw" alt="Fachada e fonte da Cabaña Del Primo" loading="lazy">
+      <img class="spread__b" src="assets/img/lojas/capas/mini/cabana-del-primo-2.webp" alt="" loading="lazy">
+      <img class="spread__c" src="assets/img/lojas/capas/mini/cabana-del-primo-3.webp" alt="" loading="lazy">
     </div>
     <div class="spread__text">
       <p class="label">02 · Em destaque</p>
@@ -179,42 +191,42 @@
     </div>
     <div class="happen__rail" id="happen">
       <a class="event" href="#visite">
-        <figure><img src="assets/img/agenda.webp" alt="" loading="lazy"><span class="event__status event__status--live">Todo domingo</span></figure>
+        <figure><img src="assets/img/agenda-mini.webp" alt="" loading="lazy"><span class="event__status event__status--live">Todo domingo</span></figure>
         <small>Programação · 17h às 19h</small>
         <h3>Jardins da Alegria</h3>
         <p>Todo domingo, no fim da tarde, o Jardins recebe a programação Jardins da Alegria. Passe para conferir.</p>
         <span class="event__more">Explorar <i>→</i></span>
       </a><!-- posts:start -->
       <a class="event" href="blog/antecipe-o-presente-ideal-para-a-sua-mae-no-jardins.html">
-        <figure><img src="assets/img/blog/antecipe-o-presente-ideal-para-a-sua-mae-no-jardins/0.jpg" alt="" loading="lazy"><span class="event__status">Do blog</span></figure>
+        <figure><img src="assets/img/blog/antecipe-o-presente-ideal-para-a-sua-mae-no-jardins/mini.webp" alt="" loading="lazy"><span class="event__status">Do blog</span></figure>
         <small>Dicas do Jardins · 15 de abril de 2024</small>
         <h3>Antecipe o presente ideal para a sua mãe no Jardins</h3>
         <p>Celebre o Dia das Mães de uma forma única e encantadora no Jardins Open Mall! Este ano, antecipe-se e surpreenda sua mãe com o presente mais charmoso da…</p>
         <span class="event__more">Explorar <i>→</i></span>
       </a>
       <a class="event" href="blog/celebre-a-pascoa-com-delicias-irresistiveis-no-jardins-open-mall.html">
-        <figure><img src="assets/img/blog/celebre-a-pascoa-com-delicias-irresistiveis-no-jardins-open-mall/0.jpg" alt="" loading="lazy"><span class="event__status">Do blog</span></figure>
+        <figure><img src="assets/img/blog/celebre-a-pascoa-com-delicias-irresistiveis-no-jardins-open-mall/mini.webp" alt="" loading="lazy"><span class="event__status">Do blog</span></figure>
         <small>Gastronomia · 27 de março de 2024</small>
         <h3>Celebre a Páscoa com Delícias Irresistíveis no Jardins Open Mall</h3>
         <p>Com a Páscoa se aproximando, é hora de começar a pensar nas delícias que irão adoçar nossos dias e reunir a família em torno da mesa. E para tornar essa…</p>
         <span class="event__more">Explorar <i>→</i></span>
       </a>
       <a class="event" href="blog/guepardo-no-jardins.html">
-        <figure><img src="assets/img/blog/guepardo-no-jardins/0.jpg" alt="" loading="lazy"><span class="event__status">Do blog</span></figure>
+        <figure><img src="assets/img/blog/guepardo-no-jardins/mini.webp" alt="" loading="lazy"><span class="event__status">Do blog</span></figure>
         <small>Dicas do Jardins · 1 de março de 2024</small>
         <h3>Guepardo no Jardins</h3>
         <p>O veículo off-road Guepardo, uma criação da nova montadora cearense Adventures Off Road, estará em exposição pela primeira vez, apresentando suas duas…</p>
         <span class="event__more">Explorar <i>→</i></span>
       </a>
       <a class="event" href="blog/explore-o-jardins-conheca-alguns-beneficios-do-nosso-strip-center-integrado-a-natureza.html">
-        <figure><img src="assets/img/blog/explore-o-jardins-conheca-alguns-beneficios-do-nosso-strip-center-integrado-a-natureza/0.jpg" alt="" loading="lazy"><span class="event__status">Do blog</span></figure>
+        <figure><img src="assets/img/blog/explore-o-jardins-conheca-alguns-beneficios-do-nosso-strip-center-integrado-a-natureza/mini.webp" alt="" loading="lazy"><span class="event__status">Do blog</span></figure>
         <small>Jardins · 16 de fevereiro de 2024</small>
         <h3>Explore o Jardins: Conheça alguns benefícios do nosso strip-center integrado à natureza.</h3>
         <p>Você já pensou em fazer compras cercado pela beleza da natureza? Os shoppings abertos cheios de elementos naturais estão se tornando uma tendência crescente,…</p>
         <span class="event__more">Explorar <i>→</i></span>
       </a>
       <a class="event" href="blog/outubro-rosa-no-jardins.html">
-        <figure><img src="assets/img/blog/outubro-rosa-no-jardins/0.jpg" alt="" loading="lazy"><span class="event__status">Do blog</span></figure>
+        <figure><img src="assets/img/blog/outubro-rosa-no-jardins/mini.webp" alt="" loading="lazy"><span class="event__status">Do blog</span></figure>
         <small>Saúde · 19 de outubro de 2023</small>
         <h3>Outubro Rosa no Jardins</h3>
         <p>O mês de outubro é marcado pela campanha Outubro Rosa, com o objetivo conscientizar as mulheres sobre a importância da prevenção e do diagnóstico precoce do…</p>
@@ -254,10 +266,10 @@
 <footer class="footer">
   <div class="footer__big">Jardins <em>Open Mall</em></div>
   <div class="footer__cols">
-    <div><h5>Navegue</h5><a href="#vitrine">Vitrine</a><a href="#gastronomia">Restaurantes</a><a href="#acontece">Acontece</a><a href="blog/index.html">Blog</a></div>
-    <div><h5>Redes sociais</h5><a href="https://wa.me/5585999240001" target="_blank" rel="noopener">WhatsApp</a><a href="https://www.instagram.com/jardinsopenmall/" target="_blank" rel="noopener">Instagram</a><a href="https://www.facebook.com/jardinsopenmall/" target="_blank" rel="noopener">Facebook</a></div>
-    <div><h5>Horários</h5><p>Seg a sáb · 9h às 21h</p><p>Dom · 11h às 21h</p></div>
-    <div><h5>Endereço</h5><p>Av. Desembargador Moreira, 1011<br>Aldeota, Fortaleza, CE</p></div>
+    <div><h3>Navegue</h3><a href="#vitrine">Vitrine</a><a href="#gastronomia">Restaurantes</a><a href="#acontece">Acontece</a><a href="blog/index.html">Blog</a></div>
+    <div><h3>Redes sociais</h3><a href="https://wa.me/5585999240001" target="_blank" rel="noopener">WhatsApp</a><a href="https://www.instagram.com/jardinsopenmall/" target="_blank" rel="noopener">Instagram</a><a href="https://www.facebook.com/jardinsopenmall/" target="_blank" rel="noopener">Facebook</a></div>
+    <div><h3>Horários</h3><p>Seg a sáb · 9h às 21h</p><p>Dom · 11h às 21h</p></div>
+    <div><h3>Endereço</h3><p>Av. Desembargador Moreira, 1011<br>Aldeota, Fortaleza, CE</p></div>
   </div>
   <p class="footer__legal">© <span id="year">2026</span> Jardins Open Mall</p>
 </footer>
@@ -278,10 +290,10 @@
   </div>
 </dialog>
 
-<script src="assets/js/data.js"></script>
-<script src="assets/js/gallery.js"></script>
-<script src="assets/js/main.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/motion@15.0.3/dist/motion.min.js"></script>
-<script src="assets/js/motion.js"></script>
+<script defer src="assets/js/data.js"></script>
+<script defer src="assets/js/gallery.js"></script>
+<script defer src="assets/js/main.js"></script>
+<script defer src="assets/js/vendor/motion-15.0.3.min.js"></script>
+<script defer src="assets/js/motion.js"></script>
 </body>
 </html>

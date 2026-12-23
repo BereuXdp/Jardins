@@ -3,6 +3,8 @@ const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 // páginas em subpastas (lojas/, blog/) definem data-base="../" no <body>
 const BASE = document.body.dataset.base || '';
 const imgPath = (s) => `${BASE}assets/img/lojas/${s.img}`;
+// miniaturas de 480px geradas pelo tools/build.js; a foto grande entra só em telas que precisam
+const imgSet = (s) => `${imgPath(s).replace('capas/', 'capas/mini/')} 480w, ${imgPath(s)} 1000w`;
 const storeUrl = (s) => `${BASE}lojas/${s.slug}.html`;
 const bySlug = (slug) => STORES.find((s) => s.slug === slug);
 const catLabel = (s) => s.cats.map((c) => CATS[c]).join(' · ');
@@ -64,8 +66,15 @@ if (stage) {
   const dotBtns = $$('button', dots);
   let i = 0;
   let timer;
+  // as fotos 2 e 3 só baixam depois que a página carregou, para não disputar a rede com a primeira
+  const loadSlide = (s) => $$('[data-srcset], [data-src]', s).forEach((el) => {
+    if (el.dataset.srcset) { el.srcset = el.dataset.srcset; delete el.dataset.srcset; }
+    if (el.dataset.src) { el.src = el.dataset.src; delete el.dataset.src; }
+  });
+  addEventListener('load', () => setTimeout(() => slides.forEach(loadSlide), 2500));
   const show = (n) => {
     i = (n + slides.length) % slides.length;
+    loadSlide(slides[i]);
     slides.forEach((s, k) => s.classList.toggle('is-on', k === i));
     dotBtns.forEach((b, k) => {
       b.removeAttribute('aria-current');
@@ -84,8 +93,7 @@ if (stage) {
   show(0);
 
   // atalhos por categoria: filtram a vitrine e descem até ela
-  const CHIPS = ['gastronomia', 'cafes', 'moda', 'acessorios', 'servicos'];
-  $('#finder-chips').innerHTML = CHIPS.map((k) => `<button type="button" data-go="${k}">${CATS[k]}</button>`).join('');
+  // (os botões já vêm no HTML, para o título não se mexer enquanto o script carrega)
   const goVitrine = () => $('#vitrine').scrollIntoView({ behavior: 'smooth' });
   $('#finder-chips').addEventListener('click', (e) => {
     const b = e.target.closest('[data-go]');
@@ -111,13 +119,13 @@ const mosaic = $('#stores');
 if (mosaic) {
   const norm = (t) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
   const sorted = [...STORES].sort((a, b) => a.name.localeCompare(b.name, 'pt'));
-  const second = (s) => (typeof GALLERY !== 'undefined' && GALLERY[s.slug] && GALLERY[s.slug][0]) || null;
+  const second = (s) => (matchMedia('(hover: hover)').matches && typeof GALLERY !== 'undefined' && GALLERY[s.slug] && GALLERY[s.slug][0]) || null;
   mosaic.innerHTML = sorted.map((s) => {
     const b = second(s);
     return `
     <li class="tile" data-cats="${s.cats.join(' ')}" data-text="${norm(s.name + ' ' + catLabel(s))}">
       <button type="button" class="tile__photo" data-ficha="${s.slug}" aria-label="Ver fotos da ${s.name}">
-        <img class="tile__a" src="${imgPath(s)}" alt="" loading="lazy">
+        <img class="tile__a" src="${imgPath(s)}" srcset="${imgSet(s)}" sizes="(max-width: 860px) 46vw, (max-width: 1100px) 31vw, 19vw" alt="" loading="lazy" decoding="async">
         ${b ? `<img class="tile__b" src="${BASE}assets/img/lojas/${b}" alt="" loading="lazy">` : ''}
         <span class="tile__more">Ver fotos +</span>
       </button>
@@ -220,7 +228,7 @@ if (rail) {
   rail.innerHTML = FOOD.map((slug, k) => {
     const s = bySlug(slug);
     return `<a class="dish" href="${storeUrl(s)}">
-      <figure><img src="${imgPath(s)}" alt="${s.name}" loading="lazy"></figure>
+      <figure><img src="${imgPath(s)}" srcset="${imgSet(s)}" sizes="(max-width: 1000px) 240px, 24vw" alt="${s.name}" loading="lazy" decoding="async"></figure>
       <span class="dish__n">${String(k + 1).padStart(2, '0')}</span>
       <h3>${s.name}</h3><p>${s.short || catLabel(s)}</p>
     </a>`;
@@ -271,22 +279,26 @@ if (happen) {
     let pos = happen.scrollLeft;
     let last = performance.now();
     // distância exata de um ciclo: do primeiro card até a cópia dele
-    const half = () => happen.children[originals.length].offsetLeft - originals[0].offsetLeft;
+    let cycle = 0;
+    new ResizeObserver(() => { cycle = happen.children[originals.length].offsetLeft - originals[0].offsetLeft; }).observe(happen);
+    let raf = 0; // o laço só existe enquanto o carrossel está na tela
     const tick = (now) => {
       const dt = Math.min(now - last, 100) / 1000;
       last = now;
       if (visible && !hovering && now > pausedUntil && !document.hidden) {
         if (Math.abs(happen.scrollLeft - pos) > 2) pos = happen.scrollLeft; // a pessoa arrastou
         pos += SPEED * dt;
-        if (pos >= half()) pos -= half();
+        if (cycle && pos >= cycle) pos -= cycle;
         happen.scrollLeft = pos;
       } else {
         pos = happen.scrollLeft; // parado (mouse em cima, seta ou toque): só acompanha a posição
       }
-      requestAnimationFrame(tick);
+      raf = visible ? requestAnimationFrame(tick) : 0;
     };
-    requestAnimationFrame(tick);
-    new IntersectionObserver(([en]) => { visible = en.isIntersecting; }).observe(happen);
+    new IntersectionObserver((entries) => {
+      visible = entries[entries.length - 1].isIntersecting;
+      if (visible && !raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
+    }).observe(happen);
     happen.addEventListener('focusin', () => { hovering = true; });
     happen.addEventListener('focusout', () => { hovering = false; });
     ['touchstart', 'wheel'].forEach((ev) => happen.addEventListener(ev, () => { pausedUntil = performance.now() + 3000; }, { passive: true }));

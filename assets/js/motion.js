@@ -1,4 +1,4 @@
-// Animações com Motion (https://motion.dev), carregado via CDN como global `Motion`.
+// Animações com Motion (https://motion.dev), servido de assets/js/vendor como global `Motion`.
 // 1) Entradas no estilo do AnimateOnScroll do PrimeVue (https://primevue.dev/animateonscroll/):
 //    cada grupo tem um efeito (fade, zoom, flip, deslizar da esquerda/direita) que roda quando entra na tela
 //    e é desfeito quando sai, para animar de novo na próxima passagem, como o enterClass/leaveClass do PrimeVue.
@@ -60,42 +60,7 @@
   /* ---------- Abertura: título palavra por palavra, parallax ---------- */
   const stage = $('.stage');
   if (stage) {
-    const h1 = $('h1', stage);
-    // quebra o título em palavras mantendo o itálico do <em>
-    const words = [];
-    const split = (node, into) => {
-      node.childNodes.forEach((n) => {
-        if (n.nodeType === 3) {
-          n.textContent.split(/(\s+)/).forEach((part) => {
-            if (!part) return;
-            if (/^\s+$/.test(part)) { into.append(part); return; }
-            const w = document.createElement('span');
-            w.className = 'word';
-            w.textContent = part;
-            words.push(w);
-            into.append(w);
-          });
-        } else {
-          const clone = n.cloneNode(false);
-          split(n, clone);
-          into.append(clone);
-        }
-      });
-    };
-    const frag = document.createDocumentFragment();
-    split(h1, frag);
-    h1.textContent = '';
-    h1.append(frag);
-    h1.setAttribute('aria-label', h1.textContent);
-
-    const parts = $$('.stage__text > *').filter((el) => el !== h1);
-    animate(words, { opacity: 0, y: 40, filter: 'blur(10px)' }, { duration: 0 });
-    animate(h1, { opacity: 1 }, { duration: 0 });
-    animate(words, { opacity: 1, y: 0, filter: 'blur(0px)' }, { duration: 1, ease: EASE, delay: stagger(0.07, { startDelay: 0.25 }) });
-    animate(parts, { opacity: [0, 1], y: [24, 0] }, { duration: 0.9, ease: EASE, delay: stagger(0.12, { startDelay: 0.7 }) });
-    animate('.stage__bar', { opacity: [0, 1] }, { duration: 1, delay: 1.1 });
-    $$('.finder__chips button').forEach((b, k) => animate(b, { opacity: [0, 1], scale: [0.8, 1] }, { ...SPRING, delay: 1.1 + k * 0.05 }));
-
+    // a entrada do título e dos botões é CSS (style.css), para não depender deste arquivo
     scroll(animate('.stage__slides', { y: ['0%', '14%'] }, { ease: 'linear' }), { target: stage, offset: ['start start', 'end start'] });
     scroll(animate('.stage__text', { opacity: [1, 0], y: [0, -80] }, { ease: 'linear' }), { target: stage, offset: ['start start', '60% start'] });
   }
@@ -119,13 +84,7 @@
   };
   document.addEventListener('stage:change', playName);
 
-  /* ---------- Página da loja ---------- */
-  const head = $$('.store-head > *');
-  if (head.length) {
-    animate(head, { opacity: [0, 1], y: [24, 0] }, { duration: 0.9, ease: EASE, delay: stagger(0.08, { startDelay: 0.1 }) });
-    animate($$('.lb > *, .lb-strip > *'), { opacity: [0, 1], scale: [0.95, 1] }, { duration: 1, ease: EASE, delay: stagger(0.07, { startDelay: 0.3 }) });
-  }
-  if ($('.page-hero__content')) animate('.page-hero__content', { opacity: [0, 1], y: [30, 0] }, { duration: 1, ease: EASE });
+  // a entrada do topo das páginas internas também é CSS (style.css)
 
   /* ---------- Entradas ao rolar ---------- */
   onScrollIn('.intro > *', 'fadeinup');

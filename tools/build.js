@@ -36,9 +36,9 @@ const page = ({ title, description, body, image }) => `<!doctype html>
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
 ${image ? `<meta property="og:image" content="${esc(image)}">\n` : ''}<link rel="icon" href="../assets/img/favicon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="preload" href="../assets/fonts/cormorant-garamond-italic-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/cormorant-garamond-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/jost-300.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../assets/css/style.css">
 <script>
   // ao atualizar a página, volta sempre para o topo: não restaura a rolagem nem pula para a #âncora da URL
@@ -63,10 +63,10 @@ ${body}
 
 ${FOOTER}
 
-<script src="../assets/js/data.js"></script>
-<script src="../assets/js/main.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/motion@15.0.3/dist/motion.min.js"></script>
-<script src="../assets/js/motion.js"></script>
+<script defer src="../assets/js/data.js"></script>
+<script defer src="../assets/js/main.js"></script>
+<script defer src="../assets/js/vendor/motion-15.0.3.min.js"></script>
+<script defer src="../assets/js/motion.js"></script>
 </body>
 </html>
 `;
@@ -97,7 +97,7 @@ const gallery = (s) => {
 
 const storeCard = (s) => `
       <a class="store" href="${s.slug}.html">
-        <img src="../assets/img/lojas/${s.img}" alt="" loading="lazy">
+        <img src="../assets/img/lojas/${s.img.replace('capas/', 'capas/mini/')}" alt="" loading="lazy">
         <span><b>${esc(s.name)}</b><small>${CATS[s.cats[0]]}</small></span>
       </a>`;
 
@@ -127,7 +127,7 @@ for (const s of STORES) {
   </section>
 
   <section class="wrap lb" aria-label="Fotos e informações da ${esc(s.name)}">
-    <img class="lb__cover" src="../assets/img/lojas/${s.img}" alt="Fachada da ${esc(s.name)} no Jardins Open Mall">
+    <img class="lb__cover" fetchpriority="high" src="../assets/img/lojas/${s.img}" srcset="../assets/img/lojas/${s.img.replace('capas/', 'capas/mini/').replace('.webp', '-720.webp')} 720w, ../assets/img/lojas/${s.img} 1000w" sizes="(max-width: 860px) 92vw, 50vw" alt="Fachada da ${esc(s.name)} no Jardins Open Mall">
     <div class="lb__info">
       <p class="label label--light">Informações</p>
       <ul class="list">
@@ -172,10 +172,24 @@ ${strip.length ? `
 }
 
 /* ---------- Blog ---------- */
+// miniaturas: criadas com o ffmpeg quando faltam (cards não precisam da foto inteira)
+const mini = (from, to, width) => {
+  const src = path.join(ROOT, from);
+  const out = path.join(ROOT, to);
+  if (!fs.existsSync(out)) {
+    fs.mkdirSync(path.dirname(out), { recursive: true });
+    const r = require('child_process').spawnSync('ffmpeg', ['-v', 'error', '-y', '-i', src, '-vf', `scale='min(${width},iw)':-2`, '-quality', '72', out]);
+    if (r.status !== 0) { console.warn('sem miniatura (ffmpeg):', from); fs.copyFileSync(src, out); }
+  }
+  return to;
+};
+STORES.forEach((s) => mini(`assets/img/lojas/${s.img}`, `assets/img/lojas/${s.img.replace('capas/', 'capas/mini/')}`, 480));
+STORES.forEach((s) => mini(`assets/img/lojas/${s.img}`, `assets/img/lojas/${s.img.replace('capas/', 'capas/mini/').replace('.webp', '-720.webp')}`, 720));
+const postMini = (p) => '../' + mini(`assets/img/blog/${p.slug}/0.jpg`, `assets/img/blog/${p.slug}/mini.webp`, 720);
 const postImg = (p, n) => `../assets/img/blog/${p.slug}/${n}.jpg`;
 const postCard = (p, base = '') => `
       <a class="post" href="${base}${p.slug}.html">
-        <img src="${postImg(p, 0)}" alt="" loading="lazy">
+        <img src="${postMini(p)}" alt="" loading="lazy">
         <span class="tag">${esc(p.cat)}</span>
         <h3>${esc(p.title)}</h3>
         <p>${esc(p.excerpt)}</p>
@@ -184,7 +198,7 @@ const postCard = (p, base = '') => `
 // card do carrossel "Acontece no Jardins" da home
 const eventCard = (p) => `
       <a class="event" href="blog/${p.slug}.html">
-        <figure><img src="${postImg(p, 0)}" alt="" loading="lazy"><span class="event__status">Do blog</span></figure>
+        <figure><img src="${postMini(p)}" alt="" loading="lazy"><span class="event__status">Do blog</span></figure>
         <small>${esc(p.cat)} · ${fmtDate(p.date)}</small>
         <h3>${esc(p.title)}</h3>
         <p>${esc(p.excerpt)}</p>

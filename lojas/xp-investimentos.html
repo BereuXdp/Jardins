@@ -10,9 +10,9 @@
 <meta property="og:description" content="O Espaço XP Fortaleza é um hub de experiências para investidores e profissionais do mercado financeiro.">
 <meta property="og:image" content="../assets/img/lojas/capas/xp-investimentos.webp">
 <link rel="icon" href="../assets/img/favicon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="preload" href="../assets/fonts/cormorant-garamond-italic-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/cormorant-garamond-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/jost-300.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../assets/css/style.css">
 <script>
   // ao atualizar a página, volta sempre para o topo: não restaura a rolagem nem pula para a #âncora da URL
@@ -68,7 +68,7 @@
   </section>
 
   <section class="wrap lb" aria-label="Fotos e informações da XP Investimentos">
-    <img class="lb__cover" src="../assets/img/lojas/capas/xp-investimentos.webp" alt="Fachada da XP Investimentos no Jardins Open Mall">
+    <img class="lb__cover" fetchpriority="high" src="../assets/img/lojas/capas/xp-investimentos.webp" srcset="../assets/img/lojas/capas/mini/xp-investimentos-720.webp 720w, ../assets/img/lojas/capas/xp-investimentos.webp 1000w" sizes="(max-width: 860px) 92vw, 50vw" alt="Fachada da XP Investimentos no Jardins Open Mall">
     <div class="lb__info">
       <p class="label label--light">Informações</p>
       <ul class="list">
@@ -107,19 +107,19 @@
       </div>
       <div class="stores">
       <a class="store" href="espaco-laser.html">
-        <img src="../assets/img/lojas/capas/espaco-laser.webp" alt="" loading="lazy">
+        <img src="../assets/img/lojas/capas/mini/espaco-laser.webp" alt="" loading="lazy">
         <span><b>Espaço Laser</b><small>Serviços</small></span>
       </a>
       <a class="store" href="ida-axenstedt.html">
-        <img src="../assets/img/lojas/capas/ida-axenstedt.webp" alt="" loading="lazy">
+        <img src="../assets/img/lojas/capas/mini/ida-axenstedt.webp" alt="" loading="lazy">
         <span><b>Ida Axenstedt Hair Design</b><small>Serviços</small></span>
       </a>
       <a class="store" href="agua-de-coco.html">
-        <img src="../assets/img/lojas/capas/agua-de-coco.webp" alt="" loading="lazy">
+        <img src="../assets/img/lojas/capas/mini/agua-de-coco.webp" alt="" loading="lazy">
         <span><b>Água de Coco</b><small>Moda</small></span>
       </a>
       <a class="store" href="boali.html">
-        <img src="../assets/img/lojas/capas/boali.webp" alt="" loading="lazy">
+        <img src="../assets/img/lojas/capas/mini/boali.webp" alt="" loading="lazy">
         <span><b>Boali Healthy Food</b><small>Gastronomia</small></span>
       </a>
       </div>
@@ -130,17 +130,17 @@
 <footer class="footer">
   <div class="footer__big">Jardins <em>Open Mall</em></div>
   <div class="footer__cols">
-    <div><h5>Navegue</h5><a href="../index.html#vitrine">Vitrine</a><a href="../index.html#gastronomia">Restaurantes</a><a href="../index.html#acontece">Acontece</a><a href="../blog/index.html">Blog</a></div>
-    <div><h5>Redes sociais</h5><a href="https://wa.me/5585999240001" target="_blank" rel="noopener">WhatsApp</a><a href="https://www.instagram.com/jardinsopenmall/" target="_blank" rel="noopener">Instagram</a><a href="https://www.facebook.com/jardinsopenmall/" target="_blank" rel="noopener">Facebook</a></div>
-    <div><h5>Horários</h5><p>Seg a sáb · 9h às 21h</p><p>Dom · 11h às 21h</p></div>
-    <div><h5>Endereço</h5><p>Av. Desembargador Moreira, 1011<br>Aldeota, Fortaleza, CE</p></div>
+    <div><h3>Navegue</h3><a href="../index.html#vitrine">Vitrine</a><a href="../index.html#gastronomia">Restaurantes</a><a href="../index.html#acontece">Acontece</a><a href="../blog/index.html">Blog</a></div>
+    <div><h3>Redes sociais</h3><a href="https://wa.me/5585999240001" target="_blank" rel="noopener">WhatsApp</a><a href="https://www.instagram.com/jardinsopenmall/" target="_blank" rel="noopener">Instagram</a><a href="https://www.facebook.com/jardinsopenmall/" target="_blank" rel="noopener">Facebook</a></div>
+    <div><h3>Horários</h3><p>Seg a sáb · 9h às 21h</p><p>Dom · 11h às 21h</p></div>
+    <div><h3>Endereço</h3><p>Av. Desembargador Moreira, 1011<br>Aldeota, Fortaleza, CE</p></div>
   </div>
   <p class="footer__legal">© <span id="year">2026</span> Jardins Open Mall</p>
 </footer>
 
-<script src="../assets/js/data.js"></script>
-<script src="../assets/js/main.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/motion@15.0.3/dist/motion.min.js"></script>
-<script src="../assets/js/motion.js"></script>
+<script defer src="../assets/js/data.js"></script>
+<script defer src="../assets/js/main.js"></script>
+<script defer src="../assets/js/vendor/motion-15.0.3.min.js"></script>
+<script defer src="../assets/js/motion.js"></script>
 </body>
 </html>
