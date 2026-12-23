@@ -4,7 +4,7 @@
 
 const CATS = {
   moda: 'Moda', acessorios: 'Acessórios', gastronomia: 'Gastronomia', cafes: 'Cafés e Doces',
-  infantil: 'Infantil', otica: 'Ótica', servicos: 'Serviços',
+  otica: 'Ótica', servicos: 'Serviços',
 };
 
 const STORES = [
@@ -23,10 +23,6 @@ const STORES = [
     short: 'Carnes nobres na parrilla.',
     desc: 'Especializado em cortes especiais de altíssima qualidade preparados na parrilla, no tradicional estilo argentino e uruguaio. Destaques: Wagyu, Bife de Tira, Prime Rib e Bife de Chorizo.',
     about: ['O Primo, como carinhosamente é conhecido, é um restaurante especializado em carnes com cortes especiais de altíssima qualidade, preparadas na parrilla, tradicional estilo argentino e uruguaio de assar carnes, que acentua o sabor e preserva a textura.', 'Os cortes de maior destaque são a carne de Wagyu, o Bife de Tira, o Prime Rib, o Bife de Chorizo, o Bife del Primo, corte exclusivo da casa, e o T-Bone.'] },
-  { slug: 'coisas-di-maria', name: 'Coisas Di Maria', img: 'capas/coisas-di-maria.webp', cats: ['infantil', 'moda'], ig: 'coisasdimaria', wa: '5585981462798',
-    desc: 'Tudo feito com muito amor. Moda infantil com estilo e encanto.',
-    about: ['Tudo feito com muito amor! Moda infantil com estilo e encanto.'],
-    info: { Endereço: 'Rua Marcos Macedo, 430', Telefone: '(85) 98159-0144', 'E-mail': 'sac@coisasdimaria.com.br' } },
   { slug: 'espaco-laser', name: 'Espaço Laser', img: 'capas/espaco-laser.webp', cats: ['servicos'], ig: 'espacolaser',
     desc: 'A maior rede de depilação a laser do mundo, com a melhor tecnologia, aplicada unicamente por fisioterapeutas.',
     about: ['A maior rede de depilação a laser do mundo! Aproveite a liberdade de ficar sem pelos indesejados com a melhor tecnologia, aplicada unicamente por fisioterapeutas.', 'Conheça nossas unidades e experimente!'] },
@@ -47,7 +43,7 @@ const STORES = [
     desc: 'Moda feminina com envio para todo o Brasil.',
     about: ['Moda feminina. Enviamos para todo o Brasil.'],
     info: { Endereço: 'Rua Marcos Macedo, 470', Telefone: '(85) 3224-1447' } },
-  { slug: 'le-pain-le-cafe', name: 'Le Pain Le Café', img: 'capas/le-pain-le-cafe.webp', cats: ['gastronomia'], ig: 'lepainlecafe', wa: '5585981988118',
+  { slug: 'le-pain-le-cafe', name: 'Le Pain Le Café', img: 'capas/le-pain-le-cafe.webp', cats: ['gastronomia', 'cafes'], ig: 'lepainlecafe', wa: '5585981988118',
     short: 'Café e padaria artesanal.',
     desc: 'Café e padaria artesanal, eleita várias vezes a melhor cafeteria de Fortaleza. O lugar preferido para uma pausa na vida corrida da cidade.',
     about: ['Café e padaria artesanal, eleita várias vezes a melhor cafeteria de Fortaleza.', 'Primeira unidade da marca em Fortaleza, aberta em 2015, a Le Pain Le Café Aldeota é o local preferido para tomar um bom café e dar uma parada na vida corrida da cidade.'],
@@ -61,14 +57,6 @@ const STORES = [
     desc: 'Roupas cheias de estilo e elegância para todas as mulheres, com vestidos e saias de estampas exclusivas.',
     about: ['A Modabella traz roupas cheias de estilo e elegância para todas as mulheres. Venha conhecer e se apaixone pelos vestidos e saias com estampas exclusivas.', 'Aguardamos a sua visita!'],
     info: { Telefone: '(85) 3219-1346' } },
-  { slug: 'nusse-cafe', name: 'Nüsse Café', img: 'capas/nusse-cafe.webp', cats: ['cafes'], ig: 'nusse.br', wa: '5585991452166',
-    desc: 'Nascida do amor por nozes: pistache, macadâmia, avelã e castanha de caju em combinações que viram verdadeiras experiências.',
-    about: [
-      'Criamos misturas surpreendentes de sabores que transformam o consumo do nosso produto em verdadeiras experiências.',
-      'A Nüsse nasceu a partir do amor por nozes e todas as suas variações, como pistache, macadâmia, avelã e a mais especial, castanha de caju. Nossa missão é unificar sabor, qualidade e elegância.',
-      'Sabor, porque são produtos irresistíveis, elaborados artesanalmente em receitas que levam amor como ingrediente fundamental. Qualidade, porque somos criteriosos em oferecer o que temos de melhor. Elegância, porque tudo chega num charmoso potinho que mais parece uma obra de arte.',
-    ],
-    info: { Telefone: '(85) 3111-5000', 'E-mail': 'nusse@nussenuts.com' } },
   { slug: 'occhiali-otica', name: 'Occhiali Ótica', img: 'capas/occhiali-otica.webp', cats: ['otica', 'acessorios'], ig: 'occhialiotica', wa: '5585987026775',
     desc: 'As melhores grifes mais perto de você. Solares e receituário com atendimento totalmente personalizado.',
     about: ['As melhores grifes mais perto de você! Solares e receituário das suas grifes favoritas.', 'Atender cada cliente buscando suas particularidades e ajudando a fazer uma escolha totalmente personalizada. Este é o diferencial que você encontra aqui.'] },
@@ -80,14 +68,6 @@ const STORES = [
     desc: 'Os acessórios têm um poder absurdo no resultado final de qualquer produção.',
     about: ['Os acessórios possuem um poder absurdo no resultado final de qualquer produção!'],
     info: { Endereço: 'Rua Marcos Macedo, 470', Telefone: '(85) 99966-4849' } },
-  { slug: 'te-roupa-de-crianca', name: 'Té Roupa de Criança', img: 'capas/te-roupa-de-crianca.webp', cats: ['infantil', 'moda'], ig: 'teroupadecrianca', wa: '558597540182',
-    desc: 'Desde 2011, roupinhas feitas no Ceará com tecidos naturais e comércio justo, para o conforto dos pequenos.',
-    about: ['Desde 2011 queremos fazer o mundo melhor com as nossas roupinhas. Através de um comércio justo, estimulamos o desenvolvimento local, com a maior parte dos nossos fornecedores no Ceará.', 'Mãos habilidosas e cheias de cuidado fazem nossas roupinhas com tecidos naturais, para um maior conforto dos pequenos.'],
-    info: { Endereço: 'Rua Marcos Macedo, 470', Telefone: '(85) 3044-6093', 'E-mail': 'contato@correiodate.com.br' } },
-  { slug: 'twice', name: 'TWICE', img: 'capas/twice.webp', cats: ['moda'], ig: 'twice.brand', wa: '5585994362116',
-    desc: 'Peças focadas em conforto e ergonomia para toda prática de exercício físico.',
-    about: ['Nossas peças são focadas no conforto e na ergonomia para toda a prática de exercício físico!'],
-    info: { Endereço: 'Rua Marcos Macedo, 430', Telefone: '(85) 99436-2116', 'E-mail': 'contato@twicebrand.com.br' } },
   { slug: 'xp-investimentos', name: 'XP Investimentos', img: 'capas/xp-investimentos.webp', cats: ['servicos'], ig: 'xpinvestimentos',
     desc: 'O Espaço XP Fortaleza é um hub de experiências para investidores e profissionais do mercado financeiro.',
     about: ['O Espaço XP Fortaleza foi projetado para ser um hub de experiências para investidores e profissionais do mercado financeiro na região, buscando fortalecer o relacionamento com clientes e capturar oportunidades de negócio.'],

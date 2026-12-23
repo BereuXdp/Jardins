@@ -84,7 +84,7 @@ if (stage) {
   show(0);
 
   // atalhos por categoria: filtram a vitrine e descem até ela
-  const CHIPS = ['gastronomia', 'cafes', 'moda', 'acessorios', 'infantil', 'servicos'];
+  const CHIPS = ['gastronomia', 'cafes', 'moda', 'acessorios', 'servicos'];
   $('#finder-chips').innerHTML = CHIPS.map((k) => `<button type="button" data-go="${k}">${CATS[k]}</button>`).join('');
   const goVitrine = () => $('#vitrine').scrollIntoView({ behavior: 'smooth' });
   $('#finder-chips').addEventListener('click', (e) => {
@@ -214,7 +214,7 @@ if (ficha) {
 }
 
 /* ---------- Restaurantes: trilho horizontal ---------- */
-const FOOD = ['cabana-del-primo', 'geppos', 'misaki', 'le-pain-le-cafe', 'nusse-cafe', 'boali'];
+const FOOD = ['cabana-del-primo', 'geppos', 'misaki', 'le-pain-le-cafe', 'boali'];
 const rail = $('#food');
 if (rail) {
   rail.innerHTML = FOOD.map((slug, k) => {

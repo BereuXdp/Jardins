@@ -81,8 +81,8 @@ h1 em, h2 em, h3 em, .display em, .display-xl em { font-style: italic; color: va
 .sb[data-scrolled], body[data-base] .sb, .sb[data-open] { background: var(--green); box-shadow: 0 1px 0 rgba(236,228,211,.08); }
 .sb__logo { flex: none; display: flex; align-items: center; gap: 12px; }
 .sb__logo img { width: 34px; height: auto; }
-.sb__logo span { font: 500 22px/1 var(--serif); letter-spacing: .01em; }
-.sb__logo em { font-style: italic; font-weight: 400; color: var(--gold-2); }
+.sb__logo span { font: 500 22px/1 var(--serif); letter-spacing: .01em; color: #fff; }
+.sb__logo em { font-style: italic; font-weight: 400; color: #fff; }
 .sb__panel { flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 32px; }
 .sb__nav { display: flex; gap: 32px; }
 .sb__nav a { position: relative; padding: 8px 0; font: 400 11px/1 var(--font); letter-spacing: .22em; text-transform: uppercase; color: rgba(236,228,211,.82); transition: color .2s; }
@@ -292,7 +292,7 @@ body.ficha-open { overflow: hidden; }
 /* ---------- Rodapé ---------- */
 .footer { padding: clamp(56px, 7vw, 96px) var(--pad) 28px; background: var(--green-2); color: rgba(236,228,211,.7); }
 .footer__big { font: 300 clamp(56px, 10vw, 168px)/.9 var(--serif); color: var(--cream); letter-spacing: -0.02em; padding-bottom: 40px; border-bottom: 1px solid rgba(236,228,211,.15); }
-.footer__big em { color: var(--gold-2); }
+.footer__big, .footer__big em { color: #fff; }
 .footer__cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; padding-block: 36px; font-size: 14px; }
 .footer__cols div { display: grid; gap: 8px; align-content: start; }
 .footer__cols h5 { margin-bottom: 6px; font: 400 10px/1.4 var(--font); letter-spacing: .24em; text-transform: uppercase; color: var(--gold-2); }
